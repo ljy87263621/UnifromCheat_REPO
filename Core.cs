@@ -30,6 +30,7 @@ namespace UnifromCheat_REPO
         public MiscFunctions MiscFunctions;
         public static GameObject unifromCanvasObject;
         private static Camera[] renderDistanceCameras = new Camera[8];
+        private bool isInitialized;
 
         public static List<GameObject> UnifromHints = new List<GameObject>();
 
@@ -37,11 +38,24 @@ namespace UnifromCheat_REPO
         {
             AssemblyLoader.Init();
             FireLog("[Unifrom] Awake completed.");
+            InitializeUnifrom("Awake");
         }
 
         private void Start()
         {
-            FireLog("[Unifrom] Start entered.");
+            InitializeUnifrom("Start");
+        }
+
+        private void InitializeUnifrom(string source)
+        {
+            if (isInitialized)
+            {
+                FireLog($"[Unifrom] Initialize skipped from {source}; already initialized.");
+                return;
+            }
+
+            isInitialized = true;
+            FireLog($"[Unifrom] Initialize entered from {source}.");
             Instance = this;
 
             HintsController = TryAddComponent<HintsController>("HintsController");
@@ -99,7 +113,7 @@ namespace UnifromCheat_REPO
             }
 
             ToggleMenuWithDelay();
-            FireLog("[Unifrom] Start completed.");
+            FireLog("[Unifrom] Initialize completed.");
         }
 
         private T TryAddComponent<T>(string componentName) where T : Component
