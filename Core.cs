@@ -26,6 +26,7 @@ namespace UnifromCheat_REPO
         public EnemiesWallHack EnemiesWallHack;
         public PlayersWallHack PlayersWallHack;
         public HintsController HintsController;
+        public UnifromGuiHost GuiHost;
         public Noclip Noclip;
         public MiscFunctions MiscFunctions;
         public static GameObject unifromCanvasObject;
@@ -85,6 +86,7 @@ namespace UnifromCheat_REPO
             CosmeticBoxesWallHack = TryAddComponent<CosmeticBoxesWallHack>("CosmeticBoxesWallHack");
             EnemiesWallHack = TryAddComponent<EnemiesWallHack>("EnemiesWallHack");
             PlayersWallHack = TryAddComponent<PlayersWallHack>("PlayersWallHack");
+            GuiHost = TryAddComponent<UnifromGuiHost>("UnifromGuiHost");
             Noclip = TryAddComponent<Noclip>("Noclip");
             MiscFunctions = TryAddComponent<MiscFunctions>("MiscFunctions");
 
@@ -337,6 +339,11 @@ namespace UnifromCheat_REPO
         }
         
         public void OnGUI()
+        {
+            DrawUnifromGui();
+        }
+
+        internal void DrawUnifromGui()
         {
             if (isHideMeActive)
                 return;
