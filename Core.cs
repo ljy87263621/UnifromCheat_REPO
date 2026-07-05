@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
-using BepInEx;
 using HarmonyLib;
 using TMPro;
 using UnifromCheat_REPO.Funs;
@@ -17,8 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace UnifromCheat_REPO
 {
-    [BepInPlugin("ru.morkamo.unifrom", "Unifrom", "4.5.0")]
-    public partial class Core : BaseUnityPlugin
+    public partial class Core : MonoBehaviour
     {
         public static Core Instance;
         public Harmony harmony;
@@ -32,8 +30,6 @@ namespace UnifromCheat_REPO
         public MiscFunctions MiscFunctions;
         public static GameObject unifromCanvasObject;
         private static Camera[] renderDistanceCameras = new Camera[8];
-        private static GameObject canvasMenuPanel;
-        private static CanvasMenuUI canvasMenuUI;
         private bool isInitialized;
         private int lastMenuToggleFrame = -1;
         private bool loggedFirstMenuGui;
@@ -48,13 +44,6 @@ namespace UnifromCheat_REPO
         private static extern short GetAsyncKeyState(int virtualKeyCode);
 
         public static List<GameObject> UnifromHints = new List<GameObject>();
-
-        private void Awake()
-        {
-            AssemblyLoader.Init();
-            FireLog("[Unifrom] Awake completed.");
-            InitializeUnifrom("Awake");
-        }
 
         private void Start()
         {
@@ -155,7 +144,6 @@ namespace UnifromCheat_REPO
                 snowObj.transform.SetParent(unifromCanvasObject.transform, false);
                 var snow = snowObj.AddComponent<SnowfallUI>();
                 snow.InitSnowAnimation(unifromCanvasObject.GetComponent<RectTransform>());
-                EnsureCanvasMenuPanel();
                 return true;
             }
             catch (System.Exception ex)
@@ -167,31 +155,6 @@ namespace UnifromCheat_REPO
             }
         }
 
-        private static void EnsureCanvasMenuPanel()
-        {
-            if (canvasMenuPanel != null)
-                return;
-
-            if (unifromCanvasObject == null)
-                return;
-
-            canvasMenuUI = CanvasMenuUI.Create(unifromCanvasObject.transform);
-            canvasMenuPanel = canvasMenuUI.gameObject;
-            SetCanvasMenuVisible(false);
-            FireLog("[Unifrom] Canvas menu UI created.");
-        }
-
-        private static void SetCanvasMenuVisible(bool visible)
-        {
-            EnsureCanvasMenuPanel();
-
-            if (canvasMenuPanel == null)
-                return;
-
-            canvasMenuUI?.Refresh();
-
-            canvasMenuPanel.SetActive(visible);
-        }
 
         private void Update()
         {
@@ -306,8 +269,6 @@ namespace UnifromCheat_REPO
             bool canvasActive = ps_onlyInMenu ? MenuState : enableProceduralSnowfall;
             if (unifromCanvasObject != null)
                 unifromCanvasObject.SetActive(canvasActive);
-            SetCanvasMenuVisible(MenuState);
-
             if (MenuState)
             {
                 if (CursorTexture == null)
@@ -350,7 +311,6 @@ namespace UnifromCheat_REPO
             await Task.Delay(5000);
             IsUnifromReady = true;
             FireLog("[Unifrom] Ready for menu hotkeys.");
-            SetCanvasMenuVisible(false);
             if (unifromCanvasObject != null)
                 unifromCanvasObject.SetActive(false);
             StartMenuHotkeyLoop();
