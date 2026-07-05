@@ -37,6 +37,7 @@
         <Compile Include="AssemblyLoader.cs" />
         <Compile Include="AdditionalLocalizations.cs" />
         <Compile Include="AdditionalTooltipPacks.cs" />
+        <Compile Include="CanvasMenuUI.cs" />
         <Compile Include="Core.cs" />
         <Compile Include="DiedCockroach.cs" />
         <Compile Include="Freecam.cs" />
