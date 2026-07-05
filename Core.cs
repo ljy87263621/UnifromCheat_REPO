@@ -43,6 +43,11 @@ namespace UnifromCheat_REPO
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(int virtualKeyCode);
 
+        internal static short GetAsyncKeyStateForEntry(int virtualKeyCode)
+        {
+            return GetAsyncKeyState(virtualKeyCode);
+        }
+
         public static List<GameObject> UnifromHints = new List<GameObject>();
 
         private void Start()
