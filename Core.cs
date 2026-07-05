@@ -31,6 +31,8 @@ namespace UnifromCheat_REPO
         public static GameObject unifromCanvasObject;
         private static Camera[] renderDistanceCameras = new Camera[8];
         private bool isInitialized;
+        private int lastMenuToggleFrame = -1;
+        private bool loggedFirstMenuGui;
 
         public static List<GameObject> UnifromHints = new List<GameObject>();
 
@@ -161,10 +163,18 @@ namespace UnifromCheat_REPO
             if (isHideMeActive)
                 return;
 
+            if (WasMenuHotkeyPressed())
+                ToggleMenu("Update");
+        }
+
+        private static bool WasMenuHotkeyPressed()
+        {
             var keyboard = Keyboard.current;
             if (keyboard != null && (keyboard.insertKey.wasPressedThisFrame || keyboard.rightAltKey.wasPressedThisFrame
                 || keyboard.f11Key.wasPressedThisFrame))
-                ToggleMenu();
+                return true;
+
+            return Input.GetKeyDown(KeyCode.Insert) || Input.GetKeyDown(KeyCode.RightAlt) || Input.GetKeyDown(KeyCode.F11);
         }
 
         private void FixedUpdate()
@@ -231,15 +241,24 @@ namespace UnifromCheat_REPO
             );
         }
         
-        internal void ToggleMenu()
+        internal void ToggleMenu(string source = "Unknown")
         {
-            if (!IsUnifromReady || isHideMeActive)
+            if (lastMenuToggleFrame == Time.frameCount)
                 return;
+
+            if (!IsUnifromReady || isHideMeActive)
+            {
+                FireLog($"[Unifrom] ToggleMenu ignored from {source}: ready={IsUnifromReady}, hideMe={isHideMeActive}");
+                return;
+            }
 
             if (!EnsureMenuCanvas())
                 return;
+
+            lastMenuToggleFrame = Time.frameCount;
             
             MenuState = !MenuState;
+            FireLog($"[Unifrom] ToggleMenu from {source}: MenuState={MenuState}, frame={Time.frameCount}");
             if (!MenuState)
                 CloseGameControllerConfirmation();
 
@@ -288,8 +307,9 @@ namespace UnifromCheat_REPO
             InitTextAnimation();
             await Task.Delay(5000);
             IsUnifromReady = true;
+            FireLog("[Unifrom] Ready for menu hotkeys.");
             await Task.Delay(250);
-            ToggleMenu();
+            ToggleMenu("AutoOpen");
         }
 
         private async void InitTextAnimation()
@@ -321,10 +341,22 @@ namespace UnifromCheat_REPO
             if (isHideMeActive)
                 return;
 
+            if (Event.current != null && Event.current.type == EventType.KeyDown && IsMenuKey(Event.current.keyCode))
+            {
+                ToggleMenu("OnGUI");
+                Event.current.Use();
+            }
+
             bool shouldDrawMenu = MenuState || menuAnimationProgress > 0.001f;
             bool shouldDrawMessages = activeMessages.Count > 0;
             if (!shouldDrawMenu && !shouldDrawMessages)
                 return;
+
+            if (shouldDrawMenu && !loggedFirstMenuGui)
+            {
+                loggedFirstMenuGui = true;
+                FireLog($"[Unifrom] OnGUI drawing menu: MenuState={MenuState}, progress={menuAnimationProgress}, screen={Screen.width}x{Screen.height}");
+            }
 
             if (shouldDrawMenu && PlayerController.instance != null)
                 PlayerController.instance.OverrideLookSpeed(0, 0, 0.1f);
@@ -391,6 +423,11 @@ namespace UnifromCheat_REPO
             GUI.color = new Color(0.02f, 0.025f, 0.03f, alpha);
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width / dpiScaling, Screen.height / dpiScaling), Texture2D.whiteTexture);
             GUI.color = previousColor;
+        }
+
+        private static bool IsMenuKey(KeyCode keyCode)
+        {
+            return keyCode == KeyCode.Insert || keyCode == KeyCode.RightAlt || keyCode == KeyCode.F11;
         }
     }
 }
