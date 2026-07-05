@@ -10,6 +10,7 @@ namespace UnifromCheat_REPO
 
         public static void Load()
         {
+            FireboxConsole.FireLog("[Unifrom] Loader.Load entered.");
             AssemblyLoader.Init();
             FireboxConsole.Init();
             
@@ -20,9 +21,12 @@ namespace UnifromCheat_REPO
             }
             
             LoaderObject = new GameObject("UnifromLoader");
+            FireboxConsole.FireLog("[Unifrom] Loader object created.");
             LoaderObject.AddComponent<Core>();
+            FireboxConsole.FireLog("[Unifrom] Core component attached.");
 
             Object.DontDestroyOnLoad(LoaderObject);
+            FireboxConsole.FireLog("[Unifrom] Loader object marked DontDestroyOnLoad.");
         }
     }
 }

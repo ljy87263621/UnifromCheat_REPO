@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using BepInEx;
-using BepInEx.Unity.Mono;
 using HarmonyLib;
 using TMPro;
 using UnifromCheat_REPO.Funs;
@@ -17,8 +15,7 @@ using Object = UnityEngine.Object;
 
 namespace UnifromCheat_REPO
 {
-    [BepInPlugin("ru.morkamo.unifrom", "Unifrom", "4.5.0")]
-    public partial class Core : BaseUnityPlugin
+    public partial class Core : MonoBehaviour
     {
         public static Core Instance;
         public Harmony harmony;
@@ -36,6 +33,7 @@ namespace UnifromCheat_REPO
 
         private void Start()
         {
+            FireLog("[Unifrom] Core.Start entered.");
             Instance = this;
             
             ItemsWallHack = gameObject.AddComponent<ItemsWallHack>();
@@ -83,6 +81,7 @@ namespace UnifromCheat_REPO
             Object.DontDestroyOnLoad(snowObj);
             
             ToggleMenuWithDelay();
+            FireLog("[Unifrom] Core.Start completed.");
         }
 
         private void Update()
