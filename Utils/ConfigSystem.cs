@@ -407,10 +407,10 @@ namespace UnifromCheat_REPO
             isFreecamEnabled = cfg.isFreecamEnabled;
             freecamBind = string.IsNullOrWhiteSpace(cfg.freecamBind) ? "F6" : cfg.freecamBind;
             isFreecamActive = false;
-            isSpeedHackEnabled = cfg.isSpeedHackEnabled;
             walkSpeed = ValidateMovementSpeed(cfg.walkSpeed, 2f);
             sprintSpeed = ValidateMovementSpeed(cfg.sprintSpeed, 5f);
             crouchSpeed = ValidateMovementSpeed(cfg.crouchSpeed, 1f);
+            isSpeedHackEnabled = cfg.isSpeedHackEnabled && !IsLegacyDefaultSpeedHack(walkSpeed, sprintSpeed, crouchSpeed);
             isCustomJumpForceEnabled = cfg.isCustomJumpForceEnabled;
             jumpForce = cfg.jumpForce;
 
@@ -589,6 +589,13 @@ namespace UnifromCheat_REPO
             return value;
         }
 
+        private static bool IsLegacyDefaultSpeedHack(float walk, float sprint, float crouch)
+        {
+            return Mathf.Approximately(walk, 2f) &&
+                   Mathf.Approximately(sprint, 5f) &&
+                   Mathf.Approximately(crouch, 1f);
+        }
+
         public void ResetConfig()
         {
             // ===== Menu =====
@@ -610,7 +617,7 @@ namespace UnifromCheat_REPO
             isFreecamEnabled = false;
             isFreecamActive = false;
             freecamBind = "F6";
-            isSpeedHackEnabled = true;
+            isSpeedHackEnabled = false;
             walkSpeed = 2f; sprintSpeed = 5f; crouchSpeed = 1f;
             isCustomJumpForceEnabled = true;
             jumpForce = 17f;

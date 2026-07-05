@@ -104,7 +104,7 @@ public partial class Core
     internal static bool isCustomFovEnabled;
     internal static float fovValue = 80;
 
-    internal static bool isSpeedHackEnabled = true;
+    internal static bool isSpeedHackEnabled;
     internal static float walkSpeed = 2;
     internal static float sprintSpeed = 5;
     internal static float crouchSpeed = 1;
