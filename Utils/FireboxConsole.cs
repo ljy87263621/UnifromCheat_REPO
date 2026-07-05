@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ namespace UnifromCheat_REPO.Utils
         private const int STD_OUTPUT_HANDLE = -11;
         private static IntPtr consoleHandle;
         private static bool initialized;
+        private static readonly string LogPath = Path.Combine(Application.persistentDataPath, "Unifrom_bepinex.log");
 
         public static void Init()
         {
@@ -33,6 +35,15 @@ namespace UnifromCheat_REPO.Utils
 
         public static void FireLog(string message)
         {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
+                File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}");
+            }
+            catch
+            {
+            }
+
             if (initialized && consoleHandle != IntPtr.Zero)
             {
                 WriteConsole(consoleHandle, message + "\n", (uint)message.Length + 1, out _, IntPtr.Zero);

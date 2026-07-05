@@ -36,23 +36,16 @@ namespace UnifromCheat_REPO
         private void Awake()
         {
             AssemblyLoader.Init();
+            FireLog("[Unifrom] Awake completed.");
         }
 
         private void Start()
         {
+            FireLog("[Unifrom] Start entered.");
             Instance = this;
-            
-            ItemsWallHack = gameObject.AddComponent<ItemsWallHack>();
-            CosmeticBoxesWallHack = gameObject.AddComponent<CosmeticBoxesWallHack>();
-            EnemiesWallHack = gameObject.AddComponent<EnemiesWallHack>();
-            PlayersWallHack = gameObject.AddComponent<PlayersWallHack>();
-            HintsController = gameObject.AddComponent<HintsController>();
-            Noclip = gameObject.AddComponent<Noclip>();
-            MiscFunctions = gameObject.AddComponent<MiscFunctions>();
-            
-            harmony = new Harmony("ru.morkamo.unifromPatches");
-            harmony.PatchAll();
-            
+
+            HintsController = TryAddComponent<HintsController>("HintsController");
+
             HintsController.CreateHint($"Unifrom {cheatVersion} - by Morkamo", "UnifromBadge", 338, 242, 8,
                 new Color(HC_R, HC_G, HC_B, HC_A));
             
@@ -85,8 +78,44 @@ namespace UnifromCheat_REPO
             var snow = snowObj.AddComponent<SnowfallUI>();
             snow.InitSnowAnimation(unifromCanvasObject.GetComponent<RectTransform>());
             Object.DontDestroyOnLoad(snowObj);
-            
+
+            ItemsWallHack = TryAddComponent<ItemsWallHack>("ItemsWallHack");
+            CosmeticBoxesWallHack = TryAddComponent<CosmeticBoxesWallHack>("CosmeticBoxesWallHack");
+            EnemiesWallHack = TryAddComponent<EnemiesWallHack>("EnemiesWallHack");
+            PlayersWallHack = TryAddComponent<PlayersWallHack>("PlayersWallHack");
+            Noclip = TryAddComponent<Noclip>("Noclip");
+            MiscFunctions = TryAddComponent<MiscFunctions>("MiscFunctions");
+
+            try
+            {
+                harmony = new Harmony("ru.morkamo.unifromPatches");
+                harmony.PatchAll();
+                FireLog("[Unifrom] Harmony patches applied.");
+            }
+            catch (System.Exception ex)
+            {
+                FireLog("[Unifrom] Harmony patch failed: " + ex);
+                Debug.LogException(ex);
+            }
+
             ToggleMenuWithDelay();
+            FireLog("[Unifrom] Start completed.");
+        }
+
+        private T TryAddComponent<T>(string componentName) where T : Component
+        {
+            try
+            {
+                T component = gameObject.AddComponent<T>();
+                FireLog($"[Unifrom] {componentName} added.");
+                return component;
+            }
+            catch (System.Exception ex)
+            {
+                FireLog($"[Unifrom] Failed to add {componentName}: {ex}");
+                Debug.LogException(ex);
+                return null;
+            }
         }
 
         private void Update()

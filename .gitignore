@@ -420,3 +420,8 @@ fabric.properties
 
 # Android studio 3.1+ serialized cache file
 .idea/caches/build_file_checksums.ser
+
+# Local build outputs and indexes
+artifacts/
+/UnifromCheat_REPO.dll
+.codegraph/

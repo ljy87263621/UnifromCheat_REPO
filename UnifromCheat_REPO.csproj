@@ -134,6 +134,8 @@
     <EmbeddedResource Include="EmbeddedLibs\MonoMod.RuntimeDetour.dll" />
     <EmbeddedResource Include="EmbeddedLibs\MonoMod.Utils.dll" />
     <EmbeddedResource Include="EmbeddedLibs\SemanticVersioning.dll" />
+    <EmbeddedResource Include="libs\SingularityGroup.HotReload.Runtime.dll" />
+    <EmbeddedResource Include="libs\SingularityGroup.HotReload.Runtime.Public.dll" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony">

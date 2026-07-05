@@ -42,6 +42,10 @@ namespace UnifromCheat_REPO
                 }
             }
 
+            Assembly diskAssembly = LoadFromKnownPaths(fileName);
+            if (diskAssembly != null)
+                return diskAssembly;
+
             string resourceName = Assembly.GetExecutingAssembly()
                 .GetManifestResourceNames()
                 .FirstOrDefault(r => r.EndsWith(fileName, StringComparison.OrdinalIgnoreCase));
@@ -68,6 +72,33 @@ namespace UnifromCheat_REPO
                     return assembly;
                 }
             }
+        }
+
+        private static Assembly LoadFromKnownPaths(string fileName)
+        {
+            string pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string gameDir = Path.GetDirectoryName(Application.dataPath);
+            string managedDir = Path.Combine(Application.dataPath, "Managed");
+
+            string[] candidates =
+            {
+                Path.Combine(pluginDir, fileName),
+                Path.Combine(pluginDir, "libs", fileName),
+                Path.Combine(managedDir, fileName),
+                Path.Combine(gameDir, fileName)
+            };
+
+            foreach (string candidate in candidates)
+            {
+                if (!File.Exists(candidate))
+                    continue;
+
+                var assembly = Assembly.LoadFrom(candidate);
+                Debug.Log($"[AssemblyLoader] Loaded {fileName} from {candidate}.");
+                return assembly;
+            }
+
+            return null;
         }
     }
 }
