@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using BepInEx;
-using BepInEx.Unity.Mono;
 using HarmonyLib;
 using TMPro;
 using UnifromCheat_REPO.Funs;

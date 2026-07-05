@@ -6,7 +6,7 @@
 推荐安装方式：BepInEx 插件
 ```
 
-1. 给 R.E.P.O 安装 BepInEx 6（Mono 版）。
+1. 给 R.E.P.O 安装 BepInEx 5（x64 版）。
 2. 启动一次游戏，让 BepInEx 生成 `BepInEx` 目录。
 3. 将构建产物 `UnifromCheat_REPO.dll` 放入：
 

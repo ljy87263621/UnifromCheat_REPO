@@ -156,24 +156,8 @@
       <HintPath>libs\Autodesk.Fbx.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="BepInEx.Core">
-      <HintPath>BepInExLibs\BepInEx.Core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="BepInEx.Preloader.Core">
-      <HintPath>BepInExLibs\BepInEx.Preloader.Core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="BepInEx.Unity.Common">
-      <HintPath>BepInExLibs\BepInEx.Unity.Common.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="BepInEx.Unity.Mono">
-      <HintPath>BepInExLibs\BepInEx.Unity.Mono.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="BepInEx.Unity.Mono.Preloader">
-      <HintPath>BepInExLibs\BepInEx.Unity.Mono.Preloader.dll</HintPath>
+    <Reference Include="BepInEx">
+      <HintPath>BepInExLibs\BepInEx.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Discord.Sdk">
