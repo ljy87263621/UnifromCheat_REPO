@@ -72,7 +72,7 @@ public partial class Core
         GUILayout.EndVertical();
     }
 
-    private void UnloadCheatFromGame()
+    internal void UnloadCheatFromGame()
     {
         FireboxConsole.FireLog("[Unifrom] Dynamic unload started.");
 
@@ -124,8 +124,8 @@ public partial class Core
         FireboxConsole.FireLog("[Unifrom] Dynamic unload completed.");
         FireboxConsole.Close();
 
-        GameObject target = Loader.LoaderObject != null ? Loader.LoaderObject : gameObject;
-        Loader.LoaderObject = null;
+        GameObject target = InjectionBootstrapper.LoaderObject != null ? InjectionBootstrapper.LoaderObject : gameObject;
+        InjectionBootstrapper.LoaderObject = null;
         Object.Destroy(target);
     }
 

@@ -58,6 +58,7 @@ BenchmarkDotNet.Artifacts/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+/UnifromCheat_REPO.dll
 
 # StyleCop
 StyleCopReport.xml

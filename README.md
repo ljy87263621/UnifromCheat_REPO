@@ -1,23 +1,44 @@
-# Unifrom（R.E.P.O 作弊 MOD）
+# Unifrom（R.E.P.O BepInEx MOD）
 
 ------------------------------------------
 
 ```
-直接注入（不使用 BepInEx）
+推荐安装方式：BepInEx 插件
 ```
 
-- 下载前请先关闭所有杀毒软件，否则可能会阻止注入器下载。
-- 同时请把解压后的作弊 MOD 文件夹加入杀毒软件的排除项。
+1. 给 R.E.P.O 安装 BepInEx 6（Mono 版）。
+2. 启动一次游戏，让 BepInEx 生成 `BepInEx` 目录。
+3. 将构建产物 `UnifromCheat_REPO.dll` 放入：
 
-1. 启动游戏并等待进入主菜单。
-   后台不要打开调试器或反编译工具，例如 `dnSpy` 等；注入器会检测到这些工具并拒绝工作。
-2. 打开 `SharpMonoInjector.Gui`。
-   如果无法打开，请关闭杀毒软件后重新下载；如果仍然无法打开，可能需要安装 .NET Core 或 .NET Framework 组件。
-3. 在注入器中点击 `Refresh` 搜索进程，并在列表中选择 `REPO`。
-   如果自动选中了其它进程，请手动改选 `REPO`。然后点击 `...`，选择注入器文件夹中的 `UnifromCheat_REPO.dll`，再点击确定。
-   接着在 `Class name` 中输入 `Loader`，在 `Method name` 中输入 `Load`。具体可参考截图。
-4. 点击 `Inject`。如果成功，会打开 Unifrom 控制台并显示 `Injection successful`。
-   请不要关闭该控制台，否则游戏也会关闭。
+   `R.E.P.O\BepInEx\plugins\`
+
+4. 启动游戏。进入主菜单后，按 `Insert`、`Right Alt` 或 `F11` 打开/关闭 Unifrom 菜单。
+
+本分支的 Release 构建会把 DLL 输出到：
+
+`artifacts\bepinex\plugins\UnifromCheat_REPO.dll`
+
+------------------------------------------
+
+```
+兼容方式：SharpMonoInjector 直接注入
+```
+
+如果你仍想使用注入器，可以选择 `UnifromCheat_REPO.dll`，然后填写：
+
+- `Namespace`: `UnifromCheat_REPO`
+- `Class name`: `Loader`
+- `Method name`: `Load`
+
+卸载时填写：
+
+- `Namespace`: `UnifromCheat_REPO`
+- `Class name`: `Loader`
+- `Method name`: `Unload`
+
+如果注入/卸载失败，可查看诊断日志：
+
+`%TEMP%\UnifromInject.log`
 
 ------------------------------------------
 

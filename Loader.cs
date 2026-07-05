@@ -1,28 +1,73 @@
-﻿using System.Threading.Tasks;
-using UnifromCheat_REPO.Utils;
-using UnityEngine;
+using System;
+using System.IO;
+using System.Reflection;
 
 namespace UnifromCheat_REPO
 {
     public class Loader
     {
-        public static GameObject LoaderObject;
-
         public static void Load()
         {
-            AssemblyLoader.Init();
-            FireboxConsole.Init();
-            
-            if (GameObject.Find("UnifromLoader") != null)
-            {
-                FireboxConsole.FireLog("Unifrom can only be one :)");
-                return;
-            }
-            
-            LoaderObject = new GameObject("UnifromLoader");
-            LoaderObject.AddComponent<Core>();
+            WriteInjectLog("Loader.Load() entered.");
 
-            Object.DontDestroyOnLoad(LoaderObject);
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                WriteInjectLog("Assembly loaded: " + assembly.FullName);
+
+                var bootstrapperType = assembly.GetType("UnifromCheat_REPO.InjectionBootstrapper", throwOnError: true);
+                var loadMethod = bootstrapperType.GetMethod("Load", BindingFlags.Public | BindingFlags.Static);
+                if (loadMethod == null)
+                {
+                    WriteInjectLog("Bootstrapper Load method not found.");
+                    return;
+                }
+
+                WriteInjectLog("Calling InjectionBootstrapper.Load().");
+                loadMethod.Invoke(null, null);
+                WriteInjectLog("InjectionBootstrapper.Load() returned.");
+            }
+            catch (Exception ex)
+            {
+                WriteInjectLog(ex.ToString());
+            }
+        }
+
+        public static void Unload()
+        {
+            WriteInjectLog("Loader.Unload() entered.");
+
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                var bootstrapperType = assembly.GetType("UnifromCheat_REPO.InjectionBootstrapper", throwOnError: true);
+                var unloadMethod = bootstrapperType.GetMethod("Unload", BindingFlags.Public | BindingFlags.Static);
+                if (unloadMethod == null)
+                {
+                    WriteInjectLog("Bootstrapper Unload method not found.");
+                    return;
+                }
+
+                unloadMethod.Invoke(null, null);
+                WriteInjectLog("InjectionBootstrapper.Unload() returned.");
+            }
+            catch (Exception ex)
+            {
+                WriteInjectLog(ex.ToString());
+            }
+        }
+
+        internal static void WriteInjectLog(string message)
+        {
+            try
+            {
+                File.AppendAllText(
+                    Path.Combine(Path.GetTempPath(), "UnifromInject.log"),
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}");
+            }
+            catch
+            {
+            }
         }
     }
 }

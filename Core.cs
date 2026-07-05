@@ -34,6 +34,11 @@ namespace UnifromCheat_REPO
 
         public static List<GameObject> UnifromHints = new List<GameObject>();
 
+        private void Awake()
+        {
+            AssemblyLoader.Init();
+        }
+
         private void Start()
         {
             Instance = this;
@@ -63,7 +68,7 @@ namespace UnifromCheat_REPO
             UnifromHints.Add(GameObject.Find("NoclipText"));
             
             FireLog($"\n--------------------------\n     " +
-                    $"[CHEAT-INJECTED]\n Welcome to Unifrom {cheatVersion}" +
+                    $"[UNIFROM LOADED]\n Welcome to Unifrom {cheatVersion}" +
                     $"\n--------------------------\n");
             
             unifromCanvasObject = new GameObject("UnifromMenuCanvas");

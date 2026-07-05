@@ -19,7 +19,7 @@
         <DebugSymbols>true</DebugSymbols>
         <DebugType>None</DebugType>
         <Optimize>false</Optimize>
-        <OutputPath>D:\Platforms\Steam\steamapps\common\REPO\unifrom</OutputPath>
+        <OutputPath>artifacts\debug\plugins\</OutputPath>
         <DefineConstants>DEBUG;TRACE</DefineConstants>
         <ErrorReport>prompt</ErrorReport>
         <WarningLevel>4</WarningLevel>
@@ -28,7 +28,7 @@
         <PlatformTarget>x64</PlatformTarget>
         <DebugType>None</DebugType>
         <Optimize>true</Optimize>
-        <OutputPath>C:\SteamLibrary\steamapps\common\REPO\BepInEx\plugins</OutputPath>
+        <OutputPath>artifacts\bepinex\plugins\</OutputPath>
         <DefineConstants>TRACE</DefineConstants>
         <ErrorReport>prompt</ErrorReport>
         <WarningLevel>4</WarningLevel>
@@ -44,6 +44,8 @@
         <Compile Include="GUIMenuSkin.cs" />
         <Compile Include="GUITooltip.cs" />
         <Compile Include="HideMe.cs" />
+        <Compile Include="InjectionBootstrapper.cs" />
+        <Compile Include="InjectionLoader.cs" />
         <Compile Include="Keybinds.cs" />
         <Compile Include="Loader.cs" />
         <Compile Include="MiscFunctions.cs" />
@@ -344,10 +346,6 @@
     </Reference>
     <Reference Include="System.Numerics">
       <HintPath>libs\System.Numerics.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="System.Runtime">
-      <HintPath>libs\System.Runtime.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="System.Runtime.Serialization">
