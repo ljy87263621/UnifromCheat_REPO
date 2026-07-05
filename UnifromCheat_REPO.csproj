@@ -112,6 +112,7 @@
         <Compile Include="WallHack\CosmeticBoxesWallHack.cs" />
         <Compile Include="WallHack\ItemsWallHack.cs" />
         <Compile Include="WallHack\PlayersWallHack.cs" />
+        <Compile Include="WallHack\WallHackDistanceRules.cs" />
         <Compile Include="WallHack\WallHackRenderUtils.cs" />
     </ItemGroup>
     <ItemGroup>

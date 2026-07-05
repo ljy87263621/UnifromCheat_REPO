@@ -526,6 +526,7 @@ public partial class Core
             {
                 GUILayout.Space(5);
                 GUILayout.BeginVertical(windowStyle);
+                DrawSlider("Item distance (0 = Unlimited)", ref itemWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
                 
                 if (GUILayout.Button(UiBold("ITEM GLOW COLOR"), buttonStyle)) item_glow_color = !item_glow_color;
                 if (BeginAnimatedFoldout("wh.item.glow", item_glow_color))
@@ -566,6 +567,13 @@ public partial class Core
                 GUILayout.BeginVertical(windowStyle);
                 
                 DrawToggle("Show money bags", ref showSurplusValuable, Color.green, Get("showMoneyBagsWH"));
+                if (BeginAnimatedFoldout("wh.money.enabled", showSurplusValuable, -8f))
+                {
+                    GUILayout.BeginVertical(windowStyle);
+                    DrawSlider("Money bag distance (0 = Unlimited)", ref surplusWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
+                    GUILayout.EndVertical();
+                    EndAnimatedFoldout();
+                }
                 GUILayout.Space(5);
                 
                 if (GUILayout.Button(UiBold("MONEY BAGS COLOR"), buttonStyle)) moneyBagsColor = !moneyBagsColor;
@@ -588,6 +596,14 @@ public partial class Core
                 
                 if (newValue != showExtractionPoints)
                     showExtractionPoints = newValue;
+
+                if (BeginAnimatedFoldout("wh.extraction.enabled", showExtractionPoints, -8f))
+                {
+                    GUILayout.BeginVertical(windowStyle);
+                    DrawSlider("Extraction distance (0 = Unlimited)", ref extractionPointWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
+                    GUILayout.EndVertical();
+                    EndAnimatedFoldout();
+                }
                 
                 GUILayout.Space(5);
                 
@@ -630,6 +646,7 @@ public partial class Core
             {
                 GUILayout.Space(5);
                 GUILayout.BeginVertical(windowStyle);
+                DrawSlider("Cosmetic box distance (0 = Unlimited)", ref cosmeticBoxWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
 
                 if (GUILayout.Button(UiBold("COSMETIC BOX GLOW COLOR"), buttonStyle))
                     cosmetic_box_glow_color = !cosmetic_box_glow_color;
@@ -705,6 +722,7 @@ public partial class Core
             DrawToggle("Show enemies", ref isEnemyWallHackEnabled, Color.green, Get("showEnemiesWH"));
             if (BeginAnimatedFoldout("wh.enemy.enabled", isEnemyWallHackEnabled, -10f))
             {
+                DrawSlider("Enemy distance (0 = Unlimited)", ref enemyWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
                 DrawToggle("Show name", ref showEnemyName, Color.green, Get("showEnemyNameWH"), "wh.enemy.showName");
                 DrawToggle("Show health", ref showEnemyHealth, Color.green, Get("showEnemyHealthWH"), "wh.enemy.showHealth");
                 
@@ -754,6 +772,7 @@ public partial class Core
             DrawToggle("Show player", ref isPlayerWallHackEnabled, Color.green, Get("showPlayersWH"));
             if (BeginAnimatedFoldout("wh.player.enabled", isPlayerWallHackEnabled, -10f))
             {
+                DrawSlider("Player distance (0 = Unlimited)", ref playerWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
                 DrawToggle("Show name", ref showPlayerName, Color.green, Get("showPlayerNameWH"), "wh.player.showName");
                 DrawToggle("Show health", ref showPlayerHealth, Color.green, Get("showPlayerHealthWH"), "wh.player.showHealth");
                 DrawToggle("Show glow", ref isShowPlayerGlow, Color.green, Get("showPlayerGlowWH"), "wh.player.showGlow");
@@ -803,6 +822,13 @@ public partial class Core
                 GUILayout.EndVertical();
 
                 DrawToggle("Show dead heads", ref isShowPlayerDeadHead, Color.green, Get("showDeadHeadsWH"), "wh.player.showDeadHeads");
+                if (BeginAnimatedFoldout("wh.player.deadhead.enabled", isShowPlayerDeadHead, -8f))
+                {
+                    GUILayout.BeginVertical(windowStyle);
+                    DrawSlider("Dead head distance (0 = Unlimited)", ref deadHeadWallHackMaxDistance, 0f, MaxRenderDistance, 0f);
+                    GUILayout.EndVertical();
+                    EndAnimatedFoldout();
+                }
                 
                 GUILayout.Space(5);
                 

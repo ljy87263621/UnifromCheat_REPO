@@ -44,6 +44,15 @@ namespace UnifromCheat_REPO.WallHack
                 }
 
                 s_processedThisFrame.Add(enemy);
+
+                bool inRange = mainCamera == null || WallHackDistanceRules.ShouldShow(
+                    (mainCamera.transform.position - visualBounds.center).sqrMagnitude,
+                    enemyWallHackMaxDistance);
+                if (isEnemyWallHackEnabled && !inRange)
+                {
+                    SetEnemyVisible(enemy, false);
+                    continue;
+                }
                 
                 if (isEnemyWallHackEnabled && showEnemyGlow)
                 {
@@ -298,6 +307,15 @@ namespace UnifromCheat_REPO.WallHack
             foreach (var kv in enemyOutlineRoots)
                 if (kv.Value != null) Object.Destroy(kv.Value);
             enemyOutlineRoots.Clear();
+        }
+
+        private static void SetEnemyVisible(Enemy enemy, bool active)
+        {
+            if (trackedEnemies.TryGetValue(enemy, out var label) && label != null)
+                label.gameObject.SetActive(active);
+
+            if (enemyOutlineRoots.TryGetValue(enemy, out var root) && root != null)
+                root.SetActive(active);
         }
 
         private static readonly HashSet<Enemy> s_processedThisFrame = new();

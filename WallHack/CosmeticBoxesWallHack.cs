@@ -78,6 +78,15 @@ namespace UnifromCheat_REPO.WallHack
 
                 s_seenThisUpdate.Add(box);
 
+                bool inRange = WallHackDistanceRules.ShouldShow(
+                    (cam.transform.position - box.transform.position).sqrMagnitude,
+                    cosmeticBoxWallHackMaxDistance);
+                if (!inRange)
+                {
+                    SetBoxVisible(box, false);
+                    continue;
+                }
+
                 if (!trackedBoxes.ContainsKey(box))
                 {
                     trackedBoxes[box] = Create3DText(box, cam);
@@ -218,6 +227,15 @@ namespace UnifromCheat_REPO.WallHack
 
             foreach (var outline in boxOutlines.Values)
                 if (outline != null) outline.SetActive(active);
+        }
+
+        private static void SetBoxVisible(CosmeticWorldObject box, bool active)
+        {
+            if (trackedBoxes.TryGetValue(box, out var text) && text != null)
+                text.gameObject.SetActive(active);
+
+            if (boxOutlines.TryGetValue(box, out var outline) && outline != null)
+                outline.SetActive(active);
         }
 
         public static void SetTemporaryVisible(bool visible)

@@ -67,8 +67,14 @@ namespace UnifromCheat_REPO.WallHack
 
                 PlayerDeathHead deathHead = GetPlayerDeathHead(player);
                 bool deathHeadTriggered = IsTriggeredDeathHead(deathHead);
+                bool playerInRange = WallHackDistanceRules.ShouldShow(
+                    (mainCamera.transform.position - visualBounds.center).sqrMagnitude,
+                    playerWallHackMaxDistance);
+                bool deadHeadInRange = deathHead == null || WallHackDistanceRules.ShouldShow(
+                    (mainCamera.transform.position - deathHead.transform.position).sqrMagnitude,
+                    deadHeadWallHackMaxDistance);
 
-                if (isPlayerWallHackEnabled && isShowPlayerDeadHead && deathHeadTriggered)
+                if (isPlayerWallHackEnabled && isShowPlayerDeadHead && deathHeadTriggered && deadHeadInRange)
                 {
                     var headHost = deathHead.gameObject;
                     var headColor = new Color(PCDH_R, PCDH_G, PCDH_B, PCDH_A);
@@ -86,10 +92,13 @@ namespace UnifromCheat_REPO.WallHack
                 }
                 else
                 {
-                    RemoveHeadOutline(player);
+                    if (isPlayerWallHackEnabled && isShowPlayerDeadHead && deathHeadTriggered)
+                        SetHeadVisible(player, false);
+                    else
+                        RemoveHeadOutline(player);
                 }
                 
-                if (isPlayerWallHackEnabled && isShowPlayerGlow && !IsDeadOrGone(player))
+                if (isPlayerWallHackEnabled && playerInRange && isShowPlayerGlow && !IsDeadOrGone(player))
                 {
                     var bodyColor = new Color(PC_R, PC_G, PC_B, PC_A);
 
@@ -107,10 +116,13 @@ namespace UnifromCheat_REPO.WallHack
                 }
                 else
                 {
-                    RemoveBodyOutline(player);
+                    if (isPlayerWallHackEnabled && !playerInRange)
+                        SetBodyVisible(player, false);
+                    else
+                        RemoveBodyOutline(player);
                 }
                 
-                if (isPlayerWallHackEnabled)
+                if (isPlayerWallHackEnabled && playerInRange)
                 {
                     if (trackedPlayers.ContainsKey(player))
                     {
@@ -122,6 +134,10 @@ namespace UnifromCheat_REPO.WallHack
                     {
                         CreateTextLabel(player, mainCamera, visualBounds);
                     }
+                }
+                else if (isPlayerWallHackEnabled)
+                {
+                    SetLabelVisible(player, false);
                 }
             }
             
@@ -203,6 +219,27 @@ namespace UnifromCheat_REPO.WallHack
             headOutlineRoots.Clear();
 
             ClearPlayerLabels();
+        }
+
+        private static void SetBodyVisible(PlayerAvatar av, bool active)
+        {
+            if (av == null) return;
+            if (bodyOutlineRoots.TryGetValue(av, out var root) && root != null)
+                root.SetActive(active);
+        }
+
+        private static void SetHeadVisible(PlayerAvatar av, bool active)
+        {
+            if (av == null) return;
+            if (headOutlineRoots.TryGetValue(av, out var root) && root != null)
+                root.SetActive(active);
+        }
+
+        private static void SetLabelVisible(PlayerAvatar av, bool active)
+        {
+            if (av == null) return;
+            if (trackedPlayers.TryGetValue(av, out var label) && label != null)
+                label.gameObject.SetActive(active);
         }
 
         private static GameObject GetMeshRoot(PlayerAvatar av)

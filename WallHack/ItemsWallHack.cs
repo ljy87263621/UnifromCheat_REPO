@@ -139,6 +139,7 @@ namespace UnifromCheat_REPO.WallHack
         private static void UpdateExtractionOutlines()
         {
             Color color = new Color(EPC_R, EPC_G, EPC_B, EPC_A);
+            Camera cam = Camera.main;
 
             s_tmpEPToRemove.Clear();
 
@@ -147,7 +148,10 @@ namespace UnifromCheat_REPO.WallHack
                 var root = kvp.Value;
                 if (kvp.Key == null || root == null) { s_tmpEPToRemove.Add(kvp.Key); continue; }
 
-                root.SetActive(isItemsWallHackEnabled && showExtractionPoints);
+                bool inRange = cam == null || WallHackDistanceRules.ShouldShow(
+                    (cam.transform.position - kvp.Key.transform.position).sqrMagnitude,
+                    extractionPointWallHackMaxDistance);
+                root.SetActive(isItemsWallHackEnabled && showExtractionPoints && inRange);
                 if (!root.activeSelf) continue;
 
                 foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
@@ -201,6 +205,15 @@ namespace UnifromCheat_REPO.WallHack
                 if (item == null || item.gameObject == null) continue;
                 s_seenItemsThisUpdate.Add(item);
 
+                bool inRange = WallHackDistanceRules.ShouldShow(
+                    (cam.transform.position - item.transform.position).sqrMagnitude,
+                    itemWallHackMaxDistance);
+                if (!inRange)
+                {
+                    SetItemVisible(item, false);
+                    continue;
+                }
+
                 if (!trackedItems.ContainsKey(item))
                 {
                     trackedItems[item] = Create3DText(item, cam);
@@ -223,6 +236,7 @@ namespace UnifromCheat_REPO.WallHack
         private static void UpdateSurplusOutlines()
         {
             Color color = new Color(SPC_R, SPC_G, SPC_B, SPC_A);
+            Camera cam = Camera.main;
 
             s_tmpSurplusToRemove.Clear();
 
@@ -230,8 +244,11 @@ namespace UnifromCheat_REPO.WallHack
             {
                 var root = kvp.Value;
                 if (kvp.Key == null || root == null) { s_tmpSurplusToRemove.Add(kvp.Key); continue; }
-                
-                root.SetActive(isItemsWallHackEnabled && showSurplusValuable);
+
+                bool inRange = cam == null || WallHackDistanceRules.ShouldShow(
+                    (cam.transform.position - kvp.Key.transform.position).sqrMagnitude,
+                    surplusWallHackMaxDistance);
+                root.SetActive(isItemsWallHackEnabled && showSurplusValuable && inRange);
 
                 if (!root.activeSelf) continue;
 
@@ -380,6 +397,15 @@ namespace UnifromCheat_REPO.WallHack
 
             foreach (var ep in extractionOutlines.Values)
                 if (ep != null) ep.SetActive(active);
+        }
+
+        private static void SetItemVisible(ValuableObject item, bool active)
+        {
+            if (trackedItems.TryGetValue(item, out var text) && text != null)
+                text.gameObject.SetActive(active);
+
+            if (itemOutlines.TryGetValue(item, out var outline) && outline != null)
+                outline.SetActive(active);
         }
 
         public static void SetTemporaryVisible(bool visible)

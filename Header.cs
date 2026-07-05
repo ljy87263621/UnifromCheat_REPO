@@ -117,6 +117,13 @@ public partial class Core
     internal const float MinRenderDistance = 1f;
     internal const float MaxRenderDistance = 600f;
     internal static float wallHackCameraFarClipPlane = 300f;
+    internal static float itemWallHackMaxDistance;
+    internal static float surplusWallHackMaxDistance;
+    internal static float extractionPointWallHackMaxDistance;
+    internal static float cosmeticBoxWallHackMaxDistance;
+    internal static float enemyWallHackMaxDistance;
+    internal static float playerWallHackMaxDistance;
+    internal static float deadHeadWallHackMaxDistance;
     
     internal static bool isItemsWallHackEnabled = true;
     internal static bool item_glow_color = false;

@@ -55,6 +55,9 @@ namespace UnifromCheat_REPO.Utils
         // ===== Item WallHack =====
         public bool isItemWallHackEnabled;
         public float wallHackCameraFarClipPlane;
+        public float itemWallHackMaxDistance;
+        public float surplusWallHackMaxDistance;
+        public float extractionPointWallHackMaxDistance;
         [FormerlySerializedAs("item_glow_color")] [FormerlySerializedAs("item_color")] public bool items_glow_color;
         public bool item_text_color;
         public bool iwh_syncTextColorWithGlow;
@@ -81,6 +84,7 @@ namespace UnifromCheat_REPO.Utils
         public bool cosmetic_box_rarity_text_color;
         public bool cosmeticBoxTextSyncWithGlow = true;
         public bool showCosmeticBoxRarity = true;
+        public float cosmeticBoxWallHackMaxDistance;
         public float CBC_R = 1f, CBC_G = 0f, CBC_B = 1f, CBC_A = 1f;
         public float CBTC_R = 1f, CBTC_G = 0f, CBTC_B = 1f, CBTC_A = 1f;
         public float CBRTC_R = 1f, CBRTC_G = 0f, CBRTC_B = 1f, CBRTC_A = 1f;
@@ -96,6 +100,7 @@ namespace UnifromCheat_REPO.Utils
         public float TEC_R, TEC_G, TEC_B, TEC_A;
         public bool showEnemyName;
         public bool showEnemyHealth;
+        public float enemyWallHackMaxDistance;
         public float enemyTextSize;
 
         // ===== Player WallHack =====
@@ -111,6 +116,8 @@ namespace UnifromCheat_REPO.Utils
         public bool isShowPlayerDeadHead;
         public bool player_deadHead_color;
         public float PCDH_R, PCDH_G, PCDH_B, PCDH_A;
+        public float playerWallHackMaxDistance;
+        public float deadHeadWallHackMaxDistance;
         public float playerTextSize;
 
         // ===== Snowfall =====
@@ -241,6 +248,9 @@ namespace UnifromCheat_REPO
                 // ===== Item WH =====
                 isItemWallHackEnabled = isItemsWallHackEnabled,
                 wallHackCameraFarClipPlane = ValidateRenderDistance(wallHackCameraFarClipPlane),
+                itemWallHackMaxDistance = ValidateWallHackDisplayDistance(itemWallHackMaxDistance),
+                surplusWallHackMaxDistance = ValidateWallHackDisplayDistance(surplusWallHackMaxDistance),
+                extractionPointWallHackMaxDistance = ValidateWallHackDisplayDistance(extractionPointWallHackMaxDistance),
                 items_glow_color = item_glow_color,
                 item_text_color = item_text_color,
                 iwh_syncTextColorWithGlow = iwh_syncTextColorWithGlow,
@@ -267,6 +277,7 @@ namespace UnifromCheat_REPO
                 cosmetic_box_rarity_text_color = cosmetic_box_rarity_text_color,
                 cosmeticBoxTextSyncWithGlow = cosmeticBoxTextSyncWithGlow,
                 showCosmeticBoxRarity = showCosmeticBoxRarity,
+                cosmeticBoxWallHackMaxDistance = ValidateWallHackDisplayDistance(cosmeticBoxWallHackMaxDistance),
                 CBC_R = CBC_R, CBC_G = CBC_G, CBC_B = CBC_B, CBC_A = CBC_A,
                 CBTC_R = CBTC_R, CBTC_G = CBTC_G, CBTC_B = CBTC_B, CBTC_A = CBTC_A,
                 CBRTC_R = CBRTC_R, CBRTC_G = CBRTC_G, CBRTC_B = CBRTC_B, CBRTC_A = CBRTC_A,
@@ -282,6 +293,7 @@ namespace UnifromCheat_REPO
                 showEnemyName = showEnemyName,
                 showEnemyHealth = showEnemyHealth,
                 showEnemyGlow = showEnemyGlow,
+                enemyWallHackMaxDistance = ValidateWallHackDisplayDistance(enemyWallHackMaxDistance),
                 enemyTextSize = enemyTextSize,
 
                 // ===== Player WH =====
@@ -297,6 +309,8 @@ namespace UnifromCheat_REPO
                 isShowPlayerDeadHead = isShowPlayerDeadHead,
                 player_deadHead_color = player_deadHead_color,
                 PCDH_R = PCDH_R, PCDH_G = PCDH_G, PCDH_B = PCDH_B, PCDH_A = PCDH_A,
+                playerWallHackMaxDistance = ValidateWallHackDisplayDistance(playerWallHackMaxDistance),
+                deadHeadWallHackMaxDistance = ValidateWallHackDisplayDistance(deadHeadWallHackMaxDistance),
                 playerTextSize = playerTextSize,
 
                 // ===== Snowfall =====
@@ -434,6 +448,9 @@ namespace UnifromCheat_REPO
             // ===== Item WH =====
             isItemsWallHackEnabled = cfg.isItemWallHackEnabled;
             wallHackCameraFarClipPlane = ValidateRenderDistance(cfg.wallHackCameraFarClipPlane);
+            itemWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.itemWallHackMaxDistance);
+            surplusWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.surplusWallHackMaxDistance);
+            extractionPointWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.extractionPointWallHackMaxDistance);
             item_glow_color = cfg.items_glow_color;
             item_text_color = cfg.item_text_color;
             iwh_syncTextColorWithGlow = cfg.iwh_syncTextColorWithGlow;
@@ -460,6 +477,7 @@ namespace UnifromCheat_REPO
             cosmetic_box_rarity_text_color = cfg.cosmetic_box_rarity_text_color;
             cosmeticBoxTextSyncWithGlow = cfg.cosmeticBoxTextSyncWithGlow;
             showCosmeticBoxRarity = cfg.showCosmeticBoxRarity;
+            cosmeticBoxWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.cosmeticBoxWallHackMaxDistance);
             CBC_R = cfg.CBC_R; CBC_G = cfg.CBC_G; CBC_B = cfg.CBC_B; CBC_A = cfg.CBC_A;
             CBTC_R = cfg.CBTC_R; CBTC_G = cfg.CBTC_G; CBTC_B = cfg.CBTC_B; CBTC_A = cfg.CBTC_A;
             CBRTC_R = cfg.CBRTC_R; CBRTC_G = cfg.CBRTC_G; CBRTC_B = cfg.CBRTC_B; CBRTC_A = cfg.CBRTC_A;
@@ -487,6 +505,7 @@ namespace UnifromCheat_REPO
             TEC_R = cfg.TEC_R; TEC_G = cfg.TEC_G; TEC_B = cfg.TEC_B; TEC_A = cfg.TEC_A;
             showEnemyName = cfg.showEnemyName;
             showEnemyHealth = cfg.showEnemyHealth;
+            enemyWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.enemyWallHackMaxDistance);
             enemyTextSize = cfg.enemyTextSize;
 
             // ===== Player WH =====
@@ -502,6 +521,8 @@ namespace UnifromCheat_REPO
             isShowPlayerDeadHead = cfg.isShowPlayerDeadHead;
             player_deadHead_color = cfg.player_deadHead_color;
             PCDH_R = cfg.PCDH_R; PCDH_G = cfg.PCDH_G; PCDH_B = cfg.PCDH_B; PCDH_A = cfg.PCDH_A;
+            playerWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.playerWallHackMaxDistance);
+            deadHeadWallHackMaxDistance = ValidateWallHackDisplayDistance(cfg.deadHeadWallHackMaxDistance);
             playerTextSize = cfg.playerTextSize;
 
             // ===== Snowfall =====
@@ -596,6 +617,14 @@ namespace UnifromCheat_REPO
                    Mathf.Approximately(crouch, 1f);
         }
 
+        private static float ValidateWallHackDisplayDistance(float value)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value) || value < 0f)
+                return 0f;
+
+            return Mathf.Min(value, MaxRenderDistance);
+        }
+
         public void ResetConfig()
         {
             // ===== Menu =====
@@ -642,6 +671,9 @@ namespace UnifromCheat_REPO
             // ===== Item WH =====
             isItemsWallHackEnabled = true;
             wallHackCameraFarClipPlane = DefaultRenderDistance;
+            itemWallHackMaxDistance = 0f;
+            surplusWallHackMaxDistance = 0f;
+            extractionPointWallHackMaxDistance = 0f;
             item_glow_color = false;
             item_text_color = false;
             iwh_syncTextColorWithGlow = true;
@@ -664,6 +696,7 @@ namespace UnifromCheat_REPO
             cosmetic_box_rarity_text_color = false;
             cosmeticBoxTextSyncWithGlow = true;
             showCosmeticBoxRarity = true;
+            cosmeticBoxWallHackMaxDistance = 0f;
             CBC_R = 1f; CBC_G = 0f; CBC_B = 1f; CBC_A = 1f;
             CBTC_R = 1f; CBTC_G = 0f; CBTC_B = 1f; CBTC_A = 1f;
             CBRTC_R = 1f; CBRTC_G = 0f; CBRTC_B = 1f; CBRTC_A = 1f;
@@ -676,6 +709,7 @@ namespace UnifromCheat_REPO
             ewh_syncTextColorWithGlow = true;
             EC_R = 1f; EC_G = 0f; EC_B = 0f; EC_A = 0.8f;
             TEC_R = 1f; TEC_G = 0f; TEC_B = 0f; TEC_A = 0.8f;
+            enemyWallHackMaxDistance = 0f;
             showEnemyName = true; showEnemyHealth = true; enemyTextSize = 3f;
 
             // ===== Player WH =====
@@ -691,6 +725,8 @@ namespace UnifromCheat_REPO
             isShowPlayerDeadHead = true;
             player_deadHead_color = false;
             PCDH_R = 1f; PCDH_G = 0f; PCDH_B = 0.5f; PCDH_A = 0.8f;
+            playerWallHackMaxDistance = 0f;
+            deadHeadWallHackMaxDistance = 0f;
             playerTextSize = 3f;
 
             // ===== Snowfall =====
