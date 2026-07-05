@@ -688,7 +688,7 @@ namespace UnifromCheat_REPO
 
             // ===== Snowfall =====
             proceduralSnowfall = false;
-            enableProceduralSnowfall = true;
+            enableProceduralSnowfall = false;
             ps_onlyInMenu = true;
             pss_spin = true;
             pss_dynamicRotateOffset = true;

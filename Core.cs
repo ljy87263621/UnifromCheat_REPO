@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using BepInEx;
 using HarmonyLib;
@@ -36,6 +37,15 @@ namespace UnifromCheat_REPO
         private bool isInitialized;
         private int lastMenuToggleFrame = -1;
         private bool loggedFirstMenuGui;
+        private bool menuHotkeyLoopStarted;
+        private bool wasMenuHotkeyDown;
+
+        private const int VK_INSERT = 0x2D;
+        private const int VK_RMENU = 0xA5;
+        private const int VK_F11 = 0x7A;
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int virtualKeyCode);
 
         public static List<GameObject> UnifromHints = new List<GameObject>();
 
@@ -389,8 +399,40 @@ namespace UnifromCheat_REPO
             await Task.Delay(5000);
             IsUnifromReady = true;
             FireLog("[Unifrom] Ready for menu hotkeys.");
-            await Task.Delay(250);
-            ToggleMenu("AutoOpen");
+            SetCanvasMenuVisible(false);
+            if (unifromCanvasObject != null)
+                unifromCanvasObject.SetActive(false);
+            StartMenuHotkeyLoop();
+        }
+
+        private async void StartMenuHotkeyLoop()
+        {
+            if (menuHotkeyLoopStarted)
+                return;
+
+            menuHotkeyLoopStarted = true;
+            FireLog("[Unifrom] Win32 menu hotkey loop started.");
+
+            while (this != null)
+            {
+                if (IsWin32MenuHotkeyPressed())
+                    ToggleMenu("Win32HotkeyLoop");
+
+                await Task.Delay(16);
+            }
+        }
+
+        private bool IsWin32MenuHotkeyPressed()
+        {
+            bool isDown = IsKeyDown(VK_INSERT) || IsKeyDown(VK_RMENU) || IsKeyDown(VK_F11);
+            bool wasPressed = isDown && !wasMenuHotkeyDown;
+            wasMenuHotkeyDown = isDown;
+            return wasPressed;
+        }
+
+        private static bool IsKeyDown(int virtualKeyCode)
+        {
+            return (GetAsyncKeyState(virtualKeyCode) & 0x8000) != 0;
         }
 
         private async void InitTextAnimation()

@@ -308,7 +308,7 @@ public partial class Core
     internal static float WH_UnlockDelay = 5f;
 
     internal static bool proceduralSnowfall = false;
-    internal static bool enableProceduralSnowfall = true;
+    internal static bool enableProceduralSnowfall = false;
     internal static bool ps_onlyInMenu = true;
     internal static bool pss_spin = true;
     internal static bool pss_dynamicRotateOffset = true;
