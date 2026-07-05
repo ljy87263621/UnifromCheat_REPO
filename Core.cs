@@ -31,6 +31,8 @@ namespace UnifromCheat_REPO
         public MiscFunctions MiscFunctions;
         public static GameObject unifromCanvasObject;
         private static Camera[] renderDistanceCameras = new Camera[8];
+        private static GameObject canvasMenuPanel;
+        private static TextMeshProUGUI canvasMenuStatus;
         private bool isInitialized;
         private int lastMenuToggleFrame = -1;
         private bool loggedFirstMenuGui;
@@ -143,6 +145,7 @@ namespace UnifromCheat_REPO
                 snowObj.transform.SetParent(unifromCanvasObject.transform, false);
                 var snow = snowObj.AddComponent<SnowfallUI>();
                 snow.InitSnowAnimation(unifromCanvasObject.GetComponent<RectTransform>());
+                EnsureCanvasMenuPanel();
                 return true;
             }
             catch (System.Exception ex)
@@ -152,6 +155,81 @@ namespace UnifromCheat_REPO
                 unifromCanvasObject = null;
                 return false;
             }
+        }
+
+        private static void EnsureCanvasMenuPanel()
+        {
+            if (canvasMenuPanel != null)
+                return;
+
+            if (unifromCanvasObject == null)
+                return;
+
+            GameObject panel = new GameObject("UnifromCanvasMenu");
+            panel.transform.SetParent(unifromCanvasObject.transform, false);
+
+            RectTransform panelRect = panel.AddComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0f, 1f);
+            panelRect.anchorMax = new Vector2(0f, 1f);
+            panelRect.pivot = new Vector2(0f, 1f);
+            panelRect.anchoredPosition = new Vector2(24f, -24f);
+            panelRect.sizeDelta = new Vector2(520f, 280f);
+
+            Image panelImage = panel.AddComponent<Image>();
+            panelImage.color = new Color(0.03f, 0.035f, 0.045f, 0.92f);
+
+            GameObject title = new GameObject("Title");
+            title.transform.SetParent(panel.transform, false);
+            TextMeshProUGUI titleText = title.AddComponent<TextMeshProUGUI>();
+            titleText.text = "<b>Unifrom 4.5.0</b>";
+            titleText.fontSize = 28f;
+            titleText.color = Color.white;
+            titleText.alignment = TextAlignmentOptions.TopLeft;
+            RectTransform titleRect = titleText.rectTransform;
+            titleRect.anchorMin = new Vector2(0f, 1f);
+            titleRect.anchorMax = new Vector2(1f, 1f);
+            titleRect.pivot = new Vector2(0f, 1f);
+            titleRect.anchoredPosition = new Vector2(18f, -16f);
+            titleRect.sizeDelta = new Vector2(-36f, 42f);
+
+            GameObject body = new GameObject("Status");
+            body.transform.SetParent(panel.transform, false);
+            canvasMenuStatus = body.AddComponent<TextMeshProUGUI>();
+            canvasMenuStatus.fontSize = 18f;
+            canvasMenuStatus.color = new Color(0.86f, 0.9f, 1f, 1f);
+            canvasMenuStatus.alignment = TextAlignmentOptions.TopLeft;
+            canvasMenuStatus.enableWordWrapping = true;
+            RectTransform bodyRect = canvasMenuStatus.rectTransform;
+            bodyRect.anchorMin = new Vector2(0f, 0f);
+            bodyRect.anchorMax = new Vector2(1f, 1f);
+            bodyRect.pivot = new Vector2(0f, 1f);
+            bodyRect.anchoredPosition = new Vector2(18f, -64f);
+            bodyRect.sizeDelta = new Vector2(-36f, -82f);
+
+            canvasMenuPanel = panel;
+            SetCanvasMenuVisible(false);
+            FireLog("[Unifrom] Canvas menu panel created.");
+        }
+
+        private static void SetCanvasMenuVisible(bool visible)
+        {
+            EnsureCanvasMenuPanel();
+
+            if (canvasMenuPanel == null)
+                return;
+
+            if (canvasMenuStatus != null)
+            {
+                canvasMenuStatus.text =
+                    "Canvas UI fallback is active.\n" +
+                    "IMGUI callbacks are not firing in this BepInEx environment.\n\n" +
+                    "Insert / Right Alt / F11: toggle menu\n" +
+                    $"Items WH: {(isItemsWallHackEnabled ? "ON" : "OFF")}\n" +
+                    $"Enemies WH: {(isEnemyWallHackEnabled ? "ON" : "OFF")}\n" +
+                    $"Players WH: {(isPlayerWallHackEnabled ? "ON" : "OFF")}";
+            }
+
+            canvasMenuPanel.SetActive(visible);
         }
 
         private void Update()
@@ -267,6 +345,7 @@ namespace UnifromCheat_REPO
             bool canvasActive = ps_onlyInMenu ? MenuState : enableProceduralSnowfall;
             if (unifromCanvasObject != null)
                 unifromCanvasObject.SetActive(canvasActive);
+            SetCanvasMenuVisible(MenuState);
 
             if (MenuState)
             {
