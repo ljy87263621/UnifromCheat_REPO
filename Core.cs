@@ -77,21 +77,7 @@ namespace UnifromCheat_REPO
                     $"[UNIFROM LOADED]\n Welcome to Unifrom {cheatVersion}" +
                     $"\n--------------------------\n");
             
-            unifromCanvasObject = new GameObject("UnifromMenuCanvas");
-            var canvas = unifromCanvasObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 9999;
-            unifromCanvasObject.AddComponent<CanvasScaler>();
-            unifromCanvasObject.AddComponent<GraphicRaycaster>();
-            Object.DontDestroyOnLoad(unifromCanvasObject);
-            
-            FireLog("[Snow] Canvas created: " + unifromCanvasObject);
-            
-            var snowObj = new GameObject("Snowfall");
-            snowObj.transform.SetParent(unifromCanvasObject.transform);
-            var snow = snowObj.AddComponent<SnowfallUI>();
-            snow.InitSnowAnimation(unifromCanvasObject.GetComponent<RectTransform>());
-            Object.DontDestroyOnLoad(snowObj);
+            EnsureMenuCanvas();
 
             ItemsWallHack = TryAddComponent<ItemsWallHack>("ItemsWallHack");
             CosmeticBoxesWallHack = TryAddComponent<CosmeticBoxesWallHack>("CosmeticBoxesWallHack");
@@ -129,6 +115,38 @@ namespace UnifromCheat_REPO
                 FireLog($"[Unifrom] Failed to add {componentName}: {ex}");
                 Debug.LogException(ex);
                 return null;
+            }
+        }
+
+        private static bool EnsureMenuCanvas()
+        {
+            if (unifromCanvasObject != null)
+                return true;
+
+            try
+            {
+                unifromCanvasObject = new GameObject("UnifromMenuCanvas");
+                var canvas = unifromCanvasObject.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 9999;
+                unifromCanvasObject.AddComponent<CanvasScaler>();
+                unifromCanvasObject.AddComponent<GraphicRaycaster>();
+                Object.DontDestroyOnLoad(unifromCanvasObject);
+
+                FireLog("[Snow] Canvas created: " + unifromCanvasObject);
+
+                var snowObj = new GameObject("Snowfall");
+                snowObj.transform.SetParent(unifromCanvasObject.transform, false);
+                var snow = snowObj.AddComponent<SnowfallUI>();
+                snow.InitSnowAnimation(unifromCanvasObject.GetComponent<RectTransform>());
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                FireLog("[Unifrom] Failed to create menu canvas: " + ex);
+                Debug.LogException(ex);
+                unifromCanvasObject = null;
+                return false;
             }
         }
 
@@ -217,15 +235,17 @@ namespace UnifromCheat_REPO
         {
             if (!IsUnifromReady || isHideMeActive)
                 return;
+
+            if (!EnsureMenuCanvas())
+                return;
             
             MenuState = !MenuState;
             if (!MenuState)
                 CloseGameControllerConfirmation();
 
-            if (ps_onlyInMenu)
-                unifromCanvasObject.SetActive(MenuState);
-            else
-                unifromCanvasObject.SetActive(enableProceduralSnowfall);
+            bool canvasActive = ps_onlyInMenu ? MenuState : enableProceduralSnowfall;
+            if (unifromCanvasObject != null)
+                unifromCanvasObject.SetActive(canvasActive);
 
             if (MenuState)
             {
