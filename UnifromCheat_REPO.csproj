@@ -40,7 +40,7 @@
         <Compile Include="BepInExEntry.cs" />
         <Compile Include="Core.cs" />
         <Compile Include="DiedCockroach.cs" />
-        <Compile Include="ExternalControlWindow.cs" />
+        <Compile Include="ExternalControlBridge.cs" />
         <Compile Include="Freecam.cs" />
         <Compile Include="Funs\SnowfallUI.cs" />
         <Compile Include="GUIMenuSkin.cs" />
@@ -345,7 +345,6 @@
       <HintPath>libs\System.Security.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.ServiceModel.Internals">
       <HintPath>libs\System.ServiceModel.Internals.dll</HintPath>
       <Private>False</Private>
