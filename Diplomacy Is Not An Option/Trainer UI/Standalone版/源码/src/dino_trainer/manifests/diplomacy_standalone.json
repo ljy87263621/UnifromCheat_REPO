@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "packageId": "diplomacy.default",
+  "manifestVersion": "0.1.0",
+  "game": {
+    "id": "diplomacy_is_not_an_option",
+    "name": "Diplomacy is Not an Option",
+    "processNames": ["Diplomacy is Not an Option.exe"],
+    "supportedVersions": ["current"],
+    "moduleName": "lib_burst_generated.dll"
+  },
+  "runtime": {
+    "loaderType": "standalone",
+    "engineType": "unity",
+    "requiresAdmin": true,
+    "autoAttach": false,
+    "capabilities": {
+      "externalLocalization": true,
+      "hotkeys": false,
+      "freezeValue": false,
+      "themeOverride": false
+    }
+  },
+  "localization": {
+    "mode": "embedded",
+    "defaultLocale": "zh-CN",
+    "fallbackLocale": "en-US"
+  },
+  "ui": {
+    "defaultTheme": "system",
+    "groups": [
+      { "id": "hooks", "labelKey": "hooks" },
+      { "id": "values", "labelKey": "values" }
+    ]
+  },
+  "targets": [
+    { "id": "hook.init", "kind": "toggle", "binding": { "strategy": "feature", "featureName": "init" } },
+    { "id": "hook.research_read", "kind": "toggle", "binding": { "strategy": "feature", "featureName": "research_read" } },
+    { "id": "hook.research_instant", "kind": "toggle", "binding": { "strategy": "feature", "featureName": "research_instant" } }
+  ],
+  "items": [
+    { "id": "init", "targetId": "hook.init", "group": "hooks", "labelKey": "init", "control": "switch", "defaultValue": false },
+    { "id": "research", "targetId": "hook.research_read", "group": "hooks", "labelKey": "research", "control": "select", "defaultValue": "research_read" }
+  ]
+}

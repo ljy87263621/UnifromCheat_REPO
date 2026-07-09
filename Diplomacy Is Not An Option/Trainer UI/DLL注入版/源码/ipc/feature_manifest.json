@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "source": "../Standalone版/源码/src/dino_trainer/common/features.py",
+  "runtime": "dll",
+  "process": {
+    "name": "Diplomacy is Not an Option.exe",
+    "module": "lib_burst_generated.dll"
+  },
+  "pipePrefix": "\\\\.\\pipe\\DiplomacyTrainerDll.",
+  "features": [
+    {
+      "name": "food",
+      "label": "Food capture",
+      "kind": "capture",
+      "rva_hint": 2535753,
+      "original": "45 2B 54 13 44",
+      "signature": "0F AF D0 41 01 D2 49 63 D2 66 41 0F 3A 16 D2 03 45 2B 54 13 44 48 63 51 40 4C 8B 81 E0 00 00 00 4D 8B 58 08 4D 8B 40 10 49 8B 3C D3 48 C1 E2 04",
+      "signature_start_rva": 2535737,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [
+        "r11",
+        "rdx"
+      ],
+      "allow_ambiguous": false,
+      "candidate_index": null,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "wood",
+      "label": "Wood capture",
+      "kind": "capture",
+      "rva_hint": 1829062,
+      "original": "44 8B 6C 10 44",
+      "signature": "41 7C 45 0F B7 C0 41 0F AF D0 44 01 CA 48 63 D2 44 8B 6C 10 44 48 63 41 18 48 8B 91 80 00 00 00 4C 8B 42 08 4C 8B 52 10 4D 8B 0C C0 48 C1 E0 04",
+      "signature_start_rva": 1829046,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [
+        "rax",
+        "rdx"
+      ],
+      "allow_ambiguous": true,
+      "candidate_index": 0,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "stone",
+      "label": "Stone capture",
+      "kind": "capture",
+      "rva_hint": 1829283,
+      "original": "44 8B 64 02 44",
+      "signature": "00 00 45 0F B7 C9 45 0F AF C1 41 01 C0 49 63 C0 44 8B 64 02 44 48 63 41 20 48 8B 91 A0 00 00 00 4C 8B 42 08 48 8B 52 10 4D 8B 14 C0 48 C1 E0 04",
+      "signature_start_rva": 1829267,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [
+        "rdx",
+        "rax"
+      ],
+      "allow_ambiguous": true,
+      "candidate_index": 0,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "iron",
+      "label": "Iron capture",
+      "kind": "capture",
+      "rva_hint": 2535529,
+      "original": "45 2B 4C 12 44",
+      "signature": "0F AF C8 41 01 D1 49 63 D1 66 41 0F 3A 16 D1 02 45 2B 4C 12 44 48 63 51 28 4C 8B 81 C0 00 00 00 4D 8B 50 08 4D 8B 40 10 49 8B 34 D2 48 C1 E2 04",
+      "signature_start_rva": 2535513,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [
+        "r10",
+        "rdx"
+      ],
+      "allow_ambiguous": false,
+      "candidate_index": null,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "crystal",
+      "label": "Crystal capture",
+      "kind": "capture",
+      "rva_hint": 2150155,
+      "original": "66 0F D6 44 18 44",
+      "signature": "40 66 41 0F 6E C9 66 0F 3A 22 CA 01 66 0F FE C1 66 0F D6 44 18 44 89 74 18 4C 5B 5F 5E 41 5C 41 5E 41 5F 5D C3 55 41 57 41 56 41 54 56 57 53 48",
+      "signature_start_rva": 2150139,
+      "anchor_offset": 16,
+      "overwrite_len": 6,
+      "capture_registers": [
+        "rax",
+        "rbx"
+      ],
+      "allow_ambiguous": true,
+      "candidate_index": 0,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "coin",
+      "label": "Coin capture",
+      "kind": "capture",
+      "rva_hint": 2266635,
+      "original": "66 0F D6 44 18 44",
+      "signature": "40 66 41 0F 6E C9 66 0F 3A 22 CA 01 66 0F FE C1 66 0F D6 44 18 44 89 74 18 4C 5B 5F 5E 41 5C 41 5E 41 5F 5D C3 55 41 57 41 56 41 54 56 57 53 48",
+      "signature_start_rva": 2266619,
+      "anchor_offset": 16,
+      "overwrite_len": 6,
+      "capture_registers": [
+        "rax",
+        "rbx"
+      ],
+      "allow_ambiguous": true,
+      "candidate_index": 3,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "init",
+      "label": "Init",
+      "kind": "capture",
+      "rva_hint": 2535753,
+      "original": "45 2B 54 13 44",
+      "signature": "0F AF D0 41 01 D2 49 63 D2 66 41 0F 3A 16 D2 03 45 2B 54 13 44 48 63 51 40 4C 8B 81 E0 00 00 00 4D 8B 58 08 4D 8B 40 10 49 8B 3C D3 48 C1 E2 04",
+      "signature_start_rva": 2535737,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [
+        "r11",
+        "rdx"
+      ],
+      "allow_ambiguous": false,
+      "candidate_index": null,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "research_read",
+      "label": "Research progress capture",
+      "kind": "capture",
+      "rva_hint": 7183647,
+      "original": "F3 41 0F 11 06",
+      "signature": "0F 10 00 F3 0F 59 06 F3 0F 5E C1 F3 41 0F 58 06 F3 41 0F 11 06 48 8B BE 90 00 00 00 44 0F B6 BE 88 00 00 00 45 84 FF 0F 85 B4 00 00 00 48 8B 46",
+      "signature_start_rva": 7183631,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [
+        "r14"
+      ],
+      "allow_ambiguous": true,
+      "candidate_index": 0,
+      "patch_float": null,
+      "patch_bool": null
+    },
+    {
+      "name": "research_instant",
+      "label": "Instant research",
+      "kind": "instant_research",
+      "rva_hint": 7183647,
+      "original": "F3 41 0F 11 06",
+      "signature": "0F 10 00 F3 0F 59 06 F3 0F 5E C1 F3 41 0F 58 06 F3 41 0F 11 06 48 8B BE 90 00 00 00 44 0F B6 BE 88 00 00 00 45 84 FF 0F 85 B4 00 00 00 48 8B 46",
+      "signature_start_rva": 7183631,
+      "anchor_offset": 16,
+      "overwrite_len": 5,
+      "capture_registers": [],
+      "allow_ambiguous": true,
+      "candidate_index": 0,
+      "patch_float": null,
+      "patch_bool": null
+    }
+  ],
+  "hooks": [
+    {
+      "id": "init",
+      "labelKey": "init",
+      "descriptionKey": "initDesc",
+      "rva": 2535753,
+      "risk": "low"
+    },
+    {
+      "id": "wood",
+      "labelKey": "wood",
+      "descriptionKey": "resourceCaptureDesc",
+      "rva": 1829062,
+      "risk": "low"
+    },
+    {
+      "id": "stone",
+      "labelKey": "stone",
+      "descriptionKey": "resourceCaptureDesc",
+      "rva": 1829283,
+      "risk": "low"
+    },
+    {
+      "id": "iron",
+      "labelKey": "iron",
+      "descriptionKey": "resourceCaptureDesc",
+      "rva": 2535529,
+      "risk": "low"
+    },
+    {
+      "id": "research_instant",
+      "labelKey": "researchInstant",
+      "descriptionKey": "researchInstantDesc",
+      "rva": 7183647,
+      "risk": "medium"
+    }
+  ],
+  "resources": [
+    {
+      "id": "food",
+      "labelKey": "food",
+      "featureName": "init",
+      "slots": [
+        "r11",
+        "rdx"
+      ],
+      "dynamicOffset": 68,
+      "constantOffset": 0
+    },
+    {
+      "id": "wood",
+      "labelKey": "wood",
+      "featureName": "wood",
+      "slots": [
+        "rax",
+        "rdx"
+      ],
+      "dynamicOffset": 68,
+      "constantOffset": 0
+    },
+    {
+      "id": "stone",
+      "labelKey": "stone",
+      "featureName": "stone",
+      "slots": [
+        "rdx",
+        "rax"
+      ],
+      "dynamicOffset": 68,
+      "constantOffset": 0
+    },
+    {
+      "id": "iron",
+      "labelKey": "iron",
+      "featureName": "iron",
+      "slots": [
+        "r10",
+        "rdx"
+      ],
+      "dynamicOffset": 68,
+      "constantOffset": 0
+    },
+    {
+      "id": "crystal",
+      "labelKey": "crystal",
+      "featureName": "resource_state",
+      "slots": [],
+      "dynamicOffset": 24,
+      "constantOffset": 0
+    },
+    {
+      "id": "coin",
+      "labelKey": "coin",
+      "featureName": "resource_state",
+      "slots": [],
+      "dynamicOffset": 20,
+      "constantOffset": 0
+    }
+  ],
+  "expansions": [
+    {
+      "id": "instant_build",
+      "labelKey": "instantBuild",
+      "displayName": "Instant build",
+      "priority": 1,
+      "externalStatus": "experimental",
+      "externalStrategy": "confirm_burst_signature_then_force_progress_store",
+      "internalStrategy": "Patch ConstructionSystem BuildConstructionJob or ConstructionTime in injected runtime.",
+      "sdkClues": [
+        "Systems.ConstructionSystems.ConstructionSystem",
+        "BuildConstructionJob",
+        "Components.RawComponents.ConstructionTime"
+      ],
+      "hookFeatureNames": [
+        "instant_build"
+      ]
+    },
+    {
+      "id": "resource_gain_multiplier",
+      "labelKey": "resourceGainMultiplier",
+      "displayName": "Resource gain multiplier",
+      "priority": 2,
+      "externalStatus": "needs-signature",
+      "externalStrategy": "hook_resource_delta",
+      "internalStrategy": "Patch ApplyResourceChanges or ResourceProduceJob and multiply positive deltas before commit.",
+      "sdkClues": [
+        "CalculateResourceChanges",
+        "ApplyResourceChanges",
+        "ResourceProduceJob",
+        "Components.WorkerCatchResource"
+      ],
+      "hookFeatureNames": []
+    },
+    {
+      "id": "free_build_train",
+      "labelKey": "freeBuildTrain",
+      "displayName": "Free build / train",
+      "priority": 3,
+      "externalStatus": "experimental",
+      "externalStrategy": "confirm_resource_check_signature_then_force_bool",
+      "internalStrategy": "Patch CheckEnoughFreeSpaceResourceJob or construction/train cost checks in injected runtime.",
+      "sdkClues": [
+        "PrepareEnoughFreeSpaceResourceJob",
+        "CheckEnoughFreeSpaceResourceJob",
+        "ScriptableObjectDefinitions.Structs.BuildResourcesCoefficients"
+      ],
+      "hookFeatureNames": [
+        "free_build_train"
+      ]
+    },
+    {
+      "id": "research_speed_multiplier",
+      "labelKey": "researchSpeedMultiplier",
+      "displayName": "Research speed multiplier",
+      "priority": 4,
+      "externalStatus": "needs-signature",
+      "externalStrategy": "hook_research_progress_delta",
+      "internalStrategy": "Patch UpdateResearchSpeedJob or ResearchProgressData in injected runtime.",
+      "sdkClues": [
+        "Systems.ResearchSystem",
+        "UpdateResearchSpeedJob",
+        "Components.RawComponents.ResearchComponents.ResearchProgressData"
+      ],
+      "hookFeatureNames": []
+    },
+    {
+      "id": "resource_capacity_multiplier",
+      "labelKey": "resourceCapacityMultiplier",
+      "displayName": "Resource capacity multiplier",
+      "priority": 5,
+      "externalStatus": "needs-signature",
+      "externalStrategy": "patch_resource_storage_capacity",
+      "internalStrategy": "Patch UpdateResourceStorages or ResourceState capacity writes in injected runtime.",
+      "sdkClues": [
+        "Systems.GameStateSystems.ResourceState",
+        "UpdateResourceStorages",
+        "Utility.InterfacesStorage.IResourceStorage"
+      ],
+      "hookFeatureNames": []
+    },
+    {
+      "id": "instant_train",
+      "labelKey": "instantTrain",
+      "displayName": "Instant train",
+      "priority": 6,
+      "externalStatus": "experimental",
+      "externalStrategy": "confirm_training_progress_signature_then_force_store",
+      "internalStrategy": "Patch TrainItemState or trainer progress jobs in injected runtime.",
+      "sdkClues": [
+        "Systems.GameStateSystems.TrainItemState",
+        "Systems.GameStateSystems.UpdateSelectedTrainersJob",
+        "Components.Commands.BuildingCommands.SelfProducerPauseCommand"
+      ],
+      "hookFeatureNames": [
+        "instant_train"
+      ]
+    },
+    {
+      "id": "army_population_limit",
+      "labelKey": "armyPopulationLimit",
+      "displayName": "Army and population limit",
+      "priority": 7,
+      "externalStatus": "needs-signature",
+      "externalStrategy": "patch_limit_update_jobs",
+      "internalStrategy": "Patch UpdateArmyLimitJob and MaxPopulationCheatCommand handling in injected runtime.",
+      "sdkClues": [
+        "Systems.GameStateSystems.UpdateArmyLimitJob",
+        "Components.RawComponents.MaxPopulationCheatCommand",
+        "Systems.PeoplePopulationSystem"
+      ],
+      "hookFeatureNames": []
+    },
+    {
+      "id": "food_consumption_multiplier",
+      "labelKey": "foodConsumptionMultiplier",
+      "displayName": "Food consumption multiplier",
+      "priority": 8,
+      "externalStatus": "needs-signature",
+      "externalStrategy": "patch_food_consumption_jobs",
+      "internalStrategy": "Patch ProcessCitizensToHungryJob or food-consuming modifiers in injected runtime.",
+      "sdkClues": [
+        "ProcessCitizensToHungryJob",
+        "ProcessHungryCitizensJob",
+        "Components.RawComponents.BuildingFoodConsumingModifiersCalculateTask"
+      ],
+      "hookFeatureNames": []
+    },
+    {
+      "id": "fast_repair",
+      "labelKey": "fastRepair",
+      "displayName": "Fast repair",
+      "priority": 9,
+      "externalStatus": "needs-signature",
+      "externalStrategy": "patch_repair_progress_job",
+      "internalStrategy": "Patch AutoRepair_Per_Building_Job or BuildingRepairCommand handling in injected runtime.",
+      "sdkClues": [
+        "AutoRepair_Per_Building_Job",
+        "Components.Commands.BuildingRepairCommand",
+        "Components.RawComponents.UIComponents.GameStateUpdateGlobalRepair"
+      ],
+      "hookFeatureNames": []
+    },
+    {
+      "id": "friendly_invincible",
+      "labelKey": "friendlyInvincible",
+      "displayName": "Friendly invincible",
+      "priority": 10,
+      "externalStatus": "internal-first",
+      "externalStrategy": "not_recommended_until_faction_filter_is_verified",
+      "internalStrategy": "Patch health or damage jobs after filtering Citizen and player-owned building entities.",
+      "sdkClues": [
+        "Components.Citizen",
+        "Components.RawComponents.UIComponents.GameStateUpdateHealth",
+        "Systems.GameStateSystems.SelectedUnitsState"
+      ],
+      "hookFeatureNames": []
+    }
+  ]
+}

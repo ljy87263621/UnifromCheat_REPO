@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="46">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>&quot;Diplomacy 当前客户端逻辑&quot;</Description>
+      <Options moHideChildren="1"/>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+    <CheatEntry>
+      <ID>10</ID>
+      <Description>&quot;食物数值初始化&quot;</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+aobscanmodule(init_scan,lib_burst_generated.dll,0F AF D0 41 01 D2 49 63 D2 66 41 0F 3A 16 D2 03 45 2B 54 13 44 48 63 51 40 4C 8B 81 E0 00 00 00 4D 8B 58 08 4D 8B 40 10 49 8B 3C D3 48 C1 E2 04)
+define(init_hook,init_scan+10)
+assert(init_hook,45 2B 54 13 44)
+alloc(init_cave,1024,init_hook)
+alloc(dino_init_r11,8)
+alloc(dino_init_rdx,8)
+label(init_return)
+registersymbol(init_hook)
+registersymbol(dino_init_r11)
+registersymbol(dino_init_rdx)
+
+init_cave:
+  db 45 2B 54 13 44
+  mov [dino_init_r11],r11
+  mov [dino_init_rdx],rdx
+  jmp init_return
+
+dino_init_r11:
+  dq 0
+dino_init_rdx:
+  dq 0
+
+init_hook:
+  jmp init_cave
+
+init_return:
+
+[DISABLE]
+init_hook:
+  db 45 2B 54 13 44
+
+unregistersymbol(init_hook)
+unregistersymbol(dino_init_r11)
+unregistersymbol(dino_init_rdx)
+dealloc(init_cave)
+dealloc(dino_init_r11)
+dealloc(dino_init_rdx)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>11</ID>
+          <Description>&quot;食物&quot;</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>[dino_init_r11]+[dino_init_rdx]+44</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>20</ID>
+      <Description>&quot;木材数值初始化&quot;</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+aobscanmodule(wood_scan,lib_burst_generated.dll,41 7C 45 0F B7 C0 41 0F AF D0 44 01 CA 48 63 D2 44 8B 6C 10 44 48 63 41 18 48 8B 91 80 00 00 00 4C 8B 42 08 4C 8B 52 10 4D 8B 0C C0 48 C1 E0 04)
+define(wood_hook,wood_scan+10)
+assert(wood_hook,44 8B 6C 10 44)
+alloc(wood_cave,1024,wood_hook)
+alloc(dino_wood_rax,8)
+alloc(dino_wood_rdx,8)
+label(wood_return)
+registersymbol(wood_hook)
+registersymbol(dino_wood_rax)
+registersymbol(dino_wood_rdx)
+
+wood_cave:
+  db 44 8B 6C 10 44
+  mov [dino_wood_rax],rax
+  mov [dino_wood_rdx],rdx
+  jmp wood_return
+
+dino_wood_rax:
+  dq 0
+dino_wood_rdx:
+  dq 0
+
+wood_hook:
+  jmp wood_cave
+
+wood_return:
+
+[DISABLE]
+wood_hook:
+  db 44 8B 6C 10 44
+
+unregistersymbol(wood_hook)
+unregistersymbol(dino_wood_rax)
+unregistersymbol(dino_wood_rdx)
+dealloc(wood_cave)
+dealloc(dino_wood_rax)
+dealloc(dino_wood_rdx)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>21</ID>
+          <Description>&quot;木材&quot;</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>[dino_wood_rax]+[dino_wood_rdx]+44</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>30</ID>
+      <Description>&quot;石材数值初始化&quot;</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+aobscanmodule(stone_scan,lib_burst_generated.dll,00 00 45 0F B7 C9 45 0F AF C1 41 01 C0 49 63 C0 44 8B 64 02 44 48 63 41 20 48 8B 91 A0 00 00 00 4C 8B 42 08 48 8B 52 10 4D 8B 14 C0 48 C1 E0 04)
+define(stone_hook,stone_scan+10)
+assert(stone_hook,44 8B 64 02 44)
+alloc(stone_cave,1024,stone_hook)
+alloc(dino_stone_rdx,8)
+alloc(dino_stone_rax,8)
+label(stone_return)
+registersymbol(stone_hook)
+registersymbol(dino_stone_rdx)
+registersymbol(dino_stone_rax)
+
+stone_cave:
+  db 44 8B 64 02 44
+  mov [dino_stone_rdx],rdx
+  mov [dino_stone_rax],rax
+  jmp stone_return
+
+dino_stone_rdx:
+  dq 0
+dino_stone_rax:
+  dq 0
+
+stone_hook:
+  jmp stone_cave
+
+stone_return:
+
+[DISABLE]
+stone_hook:
+  db 44 8B 64 02 44
+
+unregistersymbol(stone_hook)
+unregistersymbol(dino_stone_rdx)
+unregistersymbol(dino_stone_rax)
+dealloc(stone_cave)
+dealloc(dino_stone_rdx)
+dealloc(dino_stone_rax)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>31</ID>
+          <Description>&quot;石材&quot;</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>[dino_stone_rdx]+[dino_stone_rax]+44</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>40</ID>
+      <Description>&quot;铁数值初始化&quot;</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+aobscanmodule(iron_scan,lib_burst_generated.dll,0F AF C8 41 01 D1 49 63 D1 66 41 0F 3A 16 D1 02 45 2B 4C 12 44 48 63 51 28 4C 8B 81 C0 00 00 00 4D 8B 50 08 4D 8B 40 10 49 8B 34 D2 48 C1 E2 04)
+define(iron_hook,iron_scan+10)
+assert(iron_hook,45 2B 4C 12 44)
+alloc(iron_cave,1024,iron_hook)
+alloc(dino_iron_r10,8)
+alloc(dino_iron_rdx,8)
+label(iron_return)
+registersymbol(iron_hook)
+registersymbol(dino_iron_r10)
+registersymbol(dino_iron_rdx)
+
+iron_cave:
+  db 45 2B 4C 12 44
+  mov [dino_iron_r10],r10
+  mov [dino_iron_rdx],rdx
+  jmp iron_return
+
+dino_iron_r10:
+  dq 0
+dino_iron_rdx:
+  dq 0
+
+iron_hook:
+  jmp iron_cave
+
+iron_return:
+
+[DISABLE]
+iron_hook:
+  db 45 2B 4C 12 44
+
+unregistersymbol(iron_hook)
+unregistersymbol(dino_iron_r10)
+unregistersymbol(dino_iron_rdx)
+dealloc(iron_cave)
+dealloc(dino_iron_r10)
+dealloc(dino_iron_rdx)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>41</ID>
+          <Description>&quot;铁&quot;</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>[dino_iron_r10]+[dino_iron_rdx]+44</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>50</ID>
+      <Description>&quot;资源状态定位(GameState.ResourceState)&quot;</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+
+LaunchMonoDataCollector()
+local domains = mono_enumDomains()
+if not domains or not domains[1] then error(&quot;mono domain not found&quot;) end
+local domain = domains[1]
+mono_setCurrentDomain(domain)
+
+local klass = mono_findClass(&quot;Systems.GameStateSystems&quot;, &quot;GameState&quot;)
+if not klass or klass == 0 then error(&quot;GameState class not found&quot;) end
+
+local fields = mono_class_enumFields(klass)
+local offset = nil
+for _, field in ipairs(fields or {}) do
+  local field_name = field.name or field.fieldname
+  if (not field_name) and field.field and mono_field_getName then
+    field_name = mono_field_getName(field.field)
+  end
+  if field_name == &quot;ResourceState&quot; then
+    offset = field.offset
+    if (not offset) and field.field and mono_field_getOffset then
+      offset = mono_field_getOffset(field.field)
+    end
+    break
+  end
+end
+if not offset then error(&quot;GameState.ResourceState field not found&quot;) end
+
+local static_base = mono_class_getStaticFieldAddress(domain, klass)
+if not static_base or static_base == 0 then error(&quot;GameState static field base not found&quot;) end
+
+local address = static_base + offset
+pcall(unregisterSymbol, &quot;dino_resource_state&quot;)
+registerSymbol(&quot;dino_resource_state&quot;, address, true)
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+pcall(unregisterSymbol, &quot;dino_resource_state&quot;)
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>51</ID>
+          <Description>&quot;水晶&quot;</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>dino_resource_state+18</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>52</ID>
+          <Description>&quot;金币&quot;</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>dino_resource_state+14</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>100</ID>
+      <Description>&quot;瞬间研究&quot;</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+aobscanmodule(research_instant,lib_burst_generated.dll,0F 10 00 F3 0F 59 06 F3 0F 5E C1 F3 41 0F 58 06 F3 41 0F 11 06 48 8B BE 90 00 00 00 44 0F B6 BE 88 00 00 00 45 84 FF 0F 85 B4 00 00 00 48 8B 46)
+alloc(research_instant_cave,1024,research_instant)
+label(research_instant_return)
+registersymbol(research_instant)
+
+research_instant_cave:
+  push rax
+  mov eax,(float)1.0
+  movd xmm0,eax
+  pop rax
+  db F3 41 0F 11 06
+  jmp research_instant_return
+
+research_instant:
+  jmp research_instant_cave
+
+research_instant_return:
+
+[DISABLE]
+research_instant:
+  db F3 41 0F 11 06
+
+unregistersymbol(research_instant)
+dealloc(research_instant_cave)
+</AssemblerScript>
+    </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols/>
+</CheatTable>

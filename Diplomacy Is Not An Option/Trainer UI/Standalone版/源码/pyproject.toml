@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dino-trainer"
+version = "0.1.0"
+description = "Standalone trainer prototype for Diplomacy is Not an Option."
+requires-python = ">=3.11"
+dependencies = [
+  "psutil>=5.9",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dino_trainer = ["manifests/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

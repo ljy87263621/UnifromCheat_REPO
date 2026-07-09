@@ -20,13 +20,13 @@ jobs:
       uses: NuGet/setup-nuget@v2
 
     - name: Restore NuGet packages
-      run: nuget restore UnifromCheat_REPO.sln
+      run: nuget restore "REPO\Trainer UI\DLL版\源码\UnifromCheat_REPO.sln"
 
     - name: Build
-      run: msbuild UnifromCheat_REPO.sln /p:Configuration=Release /p:Platform="Any CPU" /p:OutputPath="${{ github.workspace }}\build"
+      run: msbuild "REPO\Trainer UI\DLL版\源码\UnifromCheat_REPO.sln" /p:Configuration=Release /p:Platform="Any CPU" /p:OutputPath="${{ github.workspace }}\REPO\Trainer UI\DLL版\构建产物\github"
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: UnifromCheat_REPO
-        path: ${{ github.workspace }}\build\*.dll
+        path: ${{ github.workspace }}\REPO\Trainer UI\DLL版\构建产物\github\*.dll

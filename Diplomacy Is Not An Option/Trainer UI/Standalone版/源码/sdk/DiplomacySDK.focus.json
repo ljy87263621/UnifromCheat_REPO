@@ -1,0 +1,3559 @@
+[
+  {
+    "fullName": "ResourceExchangeView",
+    "fields": [
+      {
+        "isStatic": false,
+        "name": "Resource",
+        "offset": 32,
+        "pointer": "0x215E591D3A0",
+        "type": "Utility.EnumsStorage.ResourceType"
+      },
+      {
+        "isStatic": false,
+        "name": "SellToggle",
+        "offset": 16,
+        "pointer": "0x215E591D3C0",
+        "type": "MarketToggle"
+      },
+      {
+        "isStatic": false,
+        "name": "BuyToggle",
+        "offset": 24,
+        "pointer": "0x215E591D3E0",
+        "type": "MarketToggle"
+      }
+    ],
+    "methods": [
+      {
+        "name": ".ctor",
+        "pointer": "0x2167A737000",
+        "signature": ""
+      }
+    ]
+  },
+  {
+    "fullName": "Utility.BuildingProcessVisualsUtility",
+    "fields": [
+      {
+        "isStatic": false,
+        "name": "_innerAnimatorBufferRO",
+        "offset": 16,
+        "pointer": "0x215E44B8658",
+        "type": "Unity.Entities.BufferFromEntity<Components.InnerAnimator>"
+      },
+      {
+        "isStatic": false,
+        "name": "_innerParticleBufferRO",
+        "offset": 56,
+        "pointer": "0x215E44B8678",
+        "type": "Unity.Entities.BufferFromEntity<Components.InnerParticle>"
+      },
+      {
+        "isStatic": false,
+        "name": "_buildingProcessVisualStateRO",
+        "offset": 96,
+        "pointer": "0x215E44B8698",
+        "type": "Unity.Entities.ComponentDataFromEntity<Components.BuildingProcessVisualState>"
+      },
+      {
+        "isStatic": false,
+        "name": "_inConstructionDataRO",
+        "offset": 128,
+        "pointer": "0x215E44B86B8",
+        "type": "Unity.Entities.ComponentDataFromEntity<Components.RawComponents.InConstruction>"
+      },
+      {
+        "isStatic": false,
+        "name": "_disabledDataRO",
+        "offset": 160,
+        "pointer": "0x215E44B86D8",
+        "type": "Unity.Entities.ComponentDataFromEntity<Unity.Entities.Disabled>"
+      },
+      {
+        "isStatic": false,
+        "name": "_elapsedTime",
+        "offset": 192,
+        "pointer": "0x215E44B86F8",
+        "type": "System.Single"
+      }
+    ],
+    "methods": [
+      {
+        "name": "Disable",
+        "pointer": "0x2188C607DC8",
+        "signature": "Unity.Entities.Entity,Unity.Entities.EntityCommandBuffer/ParallelWriter,int,bool"
+      },
+      {
+        "name": "Disable",
+        "pointer": "0x2189E575728",
+        "signature": "Unity.Entities.Entity,Unity.Entities.EntityCommandBuffer,bool,bool"
+      },
+      {
+        "name": "Enable",
+        "pointer": "0x2188C607DA0",
+        "signature": "Unity.Entities.Entity,Unity.Entities.EntityCommandBuffer/ParallelWriter,int,bool"
+      },
+      {
+        "name": "Enable",
+        "pointer": "0x2189E699AE8",
+        "signature": "Unity.Entities.Entity,Unity.Entities.EntityCommandBuffer,bool"
+      },
+      {
+        "name": "Initialize",
+        "pointer": "0x2189E5756E8",
+        "signature": "Unity.Entities.SystemBase"
+      }
+    ]
+  },
+  {
+    "fullName": "Utility.ConstructionCellTypeConverter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourceTypeConverter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.UnitGameStateConverter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.BuildingGameStateConverter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.RayGameStateConverter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.FoundCountForBuilding",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResearchAffectUtility`3",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.BuildingEdgeUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourceStatData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.QueryBuilder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingRayCastJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingThirdPersonRayCastJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourcesStatisticPlot",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourcesContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourcesChangeTracker",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourceChangeResult",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourceUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CurrentResourceEntityContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BeginResourceUpdatesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CalculateResourceChanges",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherStoragesData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UpdateResourceStorages",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ApplyResourceChanges",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CollectResourceStatJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResourceChanges",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourcesSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourceSourcesSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourceSourcePairsSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.CitizenSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.BuildingSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResearchSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.BuilderSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.WoodcutterSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.TreeSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnemyCitizensSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.PickableResourcesSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourcesDeliveredSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.ResourcesStatisticSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.GhostCitizenReferenceSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnemyCitizenInterestPointSaveData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PopulateSpatialMapBuildingBoundJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherRegionsForRebuildJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.NativeContainers.BuildingCacheContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.NativeContainers.ResearchContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.NativeContainers.ResourceStatContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildUniqueJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.Jobs.UpdateGameStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IResourceReserve",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IResourceStorage",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IUserUIResource",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IGatherableResource",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IResearchAffectProvider`1",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IResearchEffect`1",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IResearch`1",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.ISkillResearchEffect`1",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.ISkillResearch`1",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.InterfacesStorage.IObjectResearch`1",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.ResourceType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.ResourceSourceType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.CitizenType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.BuildingAuraType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.ConstructionHelperType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.ConstructionCellType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.SelectBuildingType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.BuildingWorkerActionType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.BuildingWorkerRadiusActionType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.BuildingType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.ConstructionState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.BuildingSize",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.SelectedUnitGameState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.SelectedBuildingGameState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Utility.EnumsStorage.RayGameState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Builder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ResearchHint",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ResourcesPanelUndead",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ResourcesStatisticContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.UndeadResourcesStatisticContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Utility.ContentRebuildTracker",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.HelpersStorage.ContentRebuilder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchCloseButton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchCurrentItem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchIndicator",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchIndicatorHint",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchInfoPanel",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchItemBehaviour",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchOwner",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchOwnerHintable",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchOwnerStateType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchPanel",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchPanelSpawner",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Research.ResearchState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.Sandbox.SandboxResourceButton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.MapEditor.MapEditorResourcesPanel",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ControlTips.ConstructionControlTips",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ControlTips.CopyBuildingTips",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ControlTips.SectionConstructionControlTips",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.ControlTips.TrapConstructionControlTips",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.CampaignTreeBranch.TreePathItem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.New.CustomResourcePanel",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UI.New.ResourcesPanel",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessCopyBuildingTriggerJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "AutoRepair_Per_Building_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.BuildingModifiersSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Building_Affectors_Clear_Job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Building_Modifiers_Houses_Clear_Job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Building_MaxHousematesModifiers_Houses_Clear_Job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Building_Modifiers_Clear_Job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Building_ArmyLimiterModifiers_Clear_Job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingModifiersSystem_LambdaJob_6_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingModifiersSystem_LambdaJob_7_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingModifiersSystem_LambdaJob_8_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.BuildingPlacementSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingPlacementSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingPlacementSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingPlacementSystem_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingPlacementSystem_LambdaJob_3_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.BuildingsCurseStateCheckSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingsCurseGroundCheckJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.BuildingsDestroyer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingDestroyJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.CitizensFearSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UnemployedCitizensFearJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CitizensFearSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CitizensFearSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionHelpersTrackSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionHelpersTrackSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionHelpersTrackSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionHelpersTrackSystem_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.DayCycleSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "DayCycleSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ColdDisasterDayStartProcessJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessColdCitizens",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "HospitalGatherInfoJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "DiseaseCitizensToHealJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.EnemyCitizenSimulationSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "EnemyCitizenSimulationUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SpawnEnemyCitizensJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildPointsOfInterestsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "EnemyCitizensTargetingJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "EnemyCitizensFearJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CalculateResourceChangesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessCitizensToHungryJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessHungryCitizensJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessFirstDeathInDay",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "MoveSystem_build_spike_traps_map_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SelectQueryBuilder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildingSearchItem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SearchNextBuildingJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ApplySearchNextBuildingJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "MultiSelectBuildingJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherAlivePathKeys",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherDeprecatedIds",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherDeprecatedPairs",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherRequestJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.PeoplePopulationSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "HandleEvictedCitizensJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PeopleAveragePopulationJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PeopleFinalizePopulationJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ClearAfterPopulationJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Population_Handle_House_Destroy_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Population_Homeless_Citizens_Check_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Population_Homeless_Populate_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Population_Remove_Overflow_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PeoplePopulationSystem_LambdaJob_4_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PeoplePopulationSystem_LambdaJob_5_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PeoplePopulationSystem_LambdaJob_6_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.PickableResourceSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PickupResourceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResearchSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessResearchCommandJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UpdateResearchSpeedJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UpdateResearchProgressJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessResearchEffectsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Research_Reset_AnimationSpeedModifier_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResearchSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResearchSystem_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResearchSystem_LambdaJob_3_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "research_update_object_research_map_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourcesSanityCheckSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResourcesSanityCheckSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourceStacksSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PopulateResourcesMapDeferredJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResourceStacksSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResourceStacksSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResourceStacksSystem_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_enemy_citizens_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_trees_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_buildings_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_citizens_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_resource_sources_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_pickable_resources_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_enemy_spawners_not_on_building_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Save_enemy_interest_points_not_on_building_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildMergeMapJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CacheQueryBuilder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ProcessBuildingCacheJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resources_process_spell_target_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.CitizenCuredAchievementTrigger",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.TreeCleanupSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "TreeCleanupSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "TreeCleanupSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "TreeCleanupSystem_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.UndeadPopulationSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UndeadCitizensInitialSpawnJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UndeadCitizensSpawnJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UndeadPopulationSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildWavesSpawnEdgesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ClearHighlightOnBuildingJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildSpawnDataJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.WorkersDistribution.CitizensViewUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.WorkersDistribution.CopyFreeCitizensArrayToList",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.WorkersDeliverySystems.BuilderTargetInfo",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.WorkersDeliverySystems.BuildersConstructionSearchPrepareJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuilderData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ChosenBuilder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourceSystems.BushRegrowSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourceSystems.BushRegrowJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourceSystems.ResourceProduceSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ResourceProduceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourceSystems.SelfResourceProduceSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SelfResourceProduceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ResourceSystems.UndeadCitizensConvertSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConvertedUndeadCitizenData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UndeadCitizenCancelConvertJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UndeadCitizenConvertJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UndeadCitizenConvertPostProcessJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PrepareEnoughFreeSpaceResourceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CheckEnoughFreeSpaceResourceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "PrepareEnoughFreeSpaceResourceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CheckEnoughFreeSpaceResourceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "TreesAndBerriesChecker",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherSelectionMetadata",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GatherSingleSelectCandidatesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.IndicatorsSystems.TriggerRadiusIndicatorBuilders",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CheckBuildersInRadius",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Indicator_PopulateBuildersAreasHashSet_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Indicator_ResizeBuildersMap_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GameState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.ObjectsDataState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.CommonState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.MapEditorState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.PredefinedMessagesCharacter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.ResourceState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectionCommonState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectedOtherState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectedUnitsState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectedSkillDataContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectedSkillState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectedSkillStateData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectedBuildingsState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.TrainItemState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UIState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.RayState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SquadState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SpawnerState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SpawnerBatchState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SandboxCheatState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.SelectionType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.RadiusHighlightFlag",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.PlayerActionState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.ResearchesState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.IndicatorsState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GameStateUpdateHandler",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_3_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_4_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_5_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_6_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "GameStateUpdateHandler_LambdaJob_7_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GetBuildingMaxLevelJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateBuildingLimitsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateGatesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateStoragesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdatePopulationJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateZombiePopulationJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateArmyLimitJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedArmyLimitJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateGlobalRepairStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateChunkChangesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateRadiusJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.FillRadiusesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GenerateConstructionOverlayMaskJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GenerateOverlayMaskRadiusJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateCommonSelectionJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedProducersJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedResourceGatheringBuildingsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedStoragesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateUndeadMaxPopulationJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedBurialJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedStallJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedHousesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedGatesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedWorkerBuildingsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedBuildingPriceJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateUpgradeBuildingJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedWithIndicatorsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedTowersJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedTrainersJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedNextLevelJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedWorkRadiusJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedAffectorsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedSpawnerJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedUnitsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedOtherJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.StartCompleteBuildingsJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateResearchStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateResearchOwnerStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSquadStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedUnitRayStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSelectedTowerRayStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateCastRayStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateAttackRayStateJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSandboxSpawnDataJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateSpreaderDataJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateUndeadArmyLimitedUnitsDataJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UpdateZombieToBonesConvertRate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GameStateArchetypesStorage",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GameStateUpdateTasksUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GameStateUpdateTaskType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GameStateUpdateFlag",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.GridButtonCreator",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SkillButtonBuilder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.IGameStateUpdateConsumer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.MapEditorUIBridge",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UIBridge",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SetBuildingColorJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UIInputHandler",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.UIUpdateHandler",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.InputHandle.CommandActionLinkAttribute",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.InputHandle.CommandParameterAttribute",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.InputHandle.CommandParameterType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.GameStateSystems.InputHandle.SystemCommandType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "AttackSearch_PopulateBuildingsMap_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "projectile_build_single_map_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "projectile_build_united_map_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Gather_CocoonTargets_Data_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Gather_Projectiles_Data_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.BuildingConstructionCommandsTrackSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_BuildingQueueUpCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleCancelUpgradeCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleDestroyCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleAutoRepairCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleRepairCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleConstructionPauseCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleGlobalAutoRepairCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Construction_HandleUpgradeCommand_job_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.ConstructionSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionBuildUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionDrawTrapsMode",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildDrawTrapJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionComparer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionModeType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "FillConstructionCellJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SetBuildingColorJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ClearBuildingMergeJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "UpdateBuildingMergeJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ApplyBuildingMergeJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ApplyCreateConstructionJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "BuildConstructionJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SectionBuildData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_0_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_2_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_3_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_4_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_5_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_6_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_7_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_8_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionSystem_LambdaJob_9_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.ProcessConstructionChangesJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.UpgradeWallMergeResolveJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.ConstructionProcessTrackSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionProcess_HandleUnitToTowerRemap_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionProcessTrackSystem_LambdaJob_1_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.ConstructionUtility",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ConstructionSystems.SelfConstructionSystem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "SelfConstructionJob",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ComponentSystemGroups.ResourceDeliveryGroup",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Systems.ComponentSystemGroups.ResourceProducingGroup",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Animals_Boid_Build_Fear_Affectors_Map_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Animals_Boid_Build_Map_Collect_Fear_Affectors_Job",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.BuildingsShopConfig",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.BuildingsCategory",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.BuildingTypeContainer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CampaignTree",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CampaignTreeNode",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CitizensLifecycleConfig",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CitizensViewConfig",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CitizenPrefabOverride",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.DayNightCycleConfig",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.DayCycleVisualMode",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.EnemyCitizensSimulationConfig",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResearchPoolSettings",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResearchSettingsDefinition",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResearchSetting",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResearchTier",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResearchItem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.UnlockObjectResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.HealthResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.UnitResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.UnitDamageAdditiveResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.HealthAdditiveResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ProducerResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ProducerTickResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResourceSourceEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResourceExchangeEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.EnemyWaveInfoResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.OilTrapResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CitizensLifecycleEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ResearchSpellEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.BuildingAffectEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ManaSpawnResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.UnitSkillResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.HealSkillResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ProjectileRadiusResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.SkillDurationResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.SkillAreaResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.SkillSummonResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.SkillCastRangeResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.CurseSpreaderResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConstructionDamageResearch",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.MapEditor.MapEditorBuildingCategory",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.ResourceGeneration",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.AdditionalBiomesResourcePlacement",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.ResourcePlacement",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.ResourceSpawnSetting",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.EnemyCitizensSpawnerSpawnData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.CitizenPrefabReferenceSet",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.CitizenPrefabSet",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.BuildingSetItem",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.BuildResourcesCoefficients",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.ConstructionProcessPrefabs",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.AllResourcesExchangeRates",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.SkillDurationResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.SkillAreaResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.SkillCastRangeResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.Structs.SkillSummonResearchEffect",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConfigOverrides.BuildingBaseGlobalOverride",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConfigOverrides.BuildingBaseOverride",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConfigOverrides.SandboxResourcesAmountRange",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConfigOverrides.SandboxResourcesAmountBiome",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConfigOverrides.SandboxInitialResources",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ScriptableObjectDefinitions.ConfigOverrides.SandboxResourceSources",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.AirshipResourcesDeal",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.BuilderHouse",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.BuilderHouseProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.BuildingBase",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.BuildingProcessVisualState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.BuildingProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Researcher",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Woodcutter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Builder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.WorkerCatchResource",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Citizen",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.CitizenLoiteringData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.CitizenProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ConstructionHelper",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ConstructionHelperProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.EnemyCitizenInterestPointData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.EnemyCitizenInterestPoint",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.EnemyCitizenSpawner",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.EnemyCitizenInterestPointProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.EnemyCitizen",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.EnemyCitizenProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HealthResearchOnLoadTrigger",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HideAfterBuild",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HideAfterBuildProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HideBeforeBuild",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HideBeforeBuildProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HideWhileBuild",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.HideWhileBuildProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.InsideBuildingPlace",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.InsideBuildingPlaceProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.PickableResource",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.PickableResourceCustomValue",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.PickableResourceBase",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.PickableResourceProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResearchProducerData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResearchProducerProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Wood",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceBase",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceSource",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceSourceBase",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceSourceProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceStack",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.ResourceStackProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SectionBuildingData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SectionBuilding",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SectionBuildingProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.WoodStorage",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.TreeCleaner",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.TreeCleanerProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Tree",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.TreeProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.UndeadCitizen",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.UndeadCitizenProxy",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SystemStateComponents.BuildingCacheState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SystemStateComponents.ParentBuildingState",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Skills.ConstructionDamageSkill",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.CitizensLifecycleSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.ConstructionQueueBuffer",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.ConstructionQueueChanged",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.CurrentConstructionSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.CustomResourceSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.PlayerBuildingsSpatialMapSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SingletonComponents.PopulationTickSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SharedContainerSingletons.BuildingCacheSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SharedContainerSingletons.ResearchContainerSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.SharedContainerSingletons.ResourceStatSingleton",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.AddResourceCheatCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.AffectedBuildings",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ApplyCreateConstruction",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingInConstructionSource",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingAffectorCalculateTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingDestroyRequest",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingMaxHousematesModifiersClearTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingFoodConsumingModifiersClearTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingProduceSpeedModifiersClearTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingArmyLimiterModifiersClearTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingMaxHousematesModifiersCalculateTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingFoodConsumingModifiersCalculateTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingProduceSpeedModifiersCalculateTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.BuildingArmyLimiterModifiersCalculateTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.CheckBuildingUndeadDisabledStateTrigger",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ConstructionHelperRequest",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ConstructionWorkCollector",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.InConstruction",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ConstructionOnPause",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.CurrentBuildingForConstruction",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.CurrentFarmFieldForConstruction",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ConstructionTime",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.CurrentResources",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.CurrentWood",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.GatheringAnimationData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.GhostCitizen",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.GhostCitizenReference",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.MaxPopulationCheatCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.PickableResourceType",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResourceGatheringTime",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResourcePlantPrefabs",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.WoodReserve",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResourceSourceReference",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResourceStackRefreshTrigger",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.SourceResourceEmpty",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.WoodRestriction",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateTask",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateHealth",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateProgress",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateUnits",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateBuildings",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateSelection",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateResources",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateGlobalRepair",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateSearchFilter",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateTimeScale",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateSpells",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateWorkers",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdatePopulation",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateLocalization",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateSquads",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateResearches",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateOther",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateCamera",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateMinimap",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateUI",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateOverlay",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateUpdateLinkFlag",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateGrassUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateRayUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateIndicatorsUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateResearchProgressUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateHotkeySettingsUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStatePlayerInputStateUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateDailyStatisticUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateArmyLimitUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateTowerPlacementUpdate",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.GameStateFormationOrder",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.UIBridgeCommandToggleResearchPanel",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.UIBridgeCommandSelectBuildingShopCategory",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.UIComponents.UIBridgeCommandCopyBuildingForConstructionCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchAffectedData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchCurseSpreaderAffectedData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchFogAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchFoodConsumingAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchHealthAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchNavigationAgentAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchObjectLock",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchObjectLockId",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchProducerAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchProgressData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchProjectileAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchResourceAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchTowerData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.RawComponents.ResearchComponents.ResearchUnitAffectData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Structs.BuildingBaseData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Structs.ResourceBaseData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Structs.ResourceSourceBaseData",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Structs.CitizensLifecycleModify",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Structs.ResourceSourceModify",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingQueueUpCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingRepairCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingAutoRepairCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingUpgradeCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingCancelUpgradeCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingDestroyCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingConstructionPauseCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ResourceRestrictionCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.SelectionCommands.SelectNextBuildingCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.SelectionCommands.SelectTotalBuildingCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ResearchCommands.CloseResearchCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ResearchCommands.RunResearchCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionBuildCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionCancelCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionCancelTotalCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionDrawCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionMoveCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionRotateCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.ConstructionCommands.ConstructionSelectCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingCommands.SelfProducerPauseCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingCommands.ToggleBurialAutoConvertCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Components.Commands.BuildingCommands.TowerSwitchPlaceCommand",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Attributes.DayCycleControlAttribute",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "enemyCitizensSpawnerSpawnData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "storedWood_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "buildingBaseOverride_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "FreeRangeTreesCells_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "FreeRangeResourcesOnCliffCells_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "FreeRangeResourcesOnWaterCells_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "buildingQueue_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "research_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "buildings_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resources_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "citizens_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "populationTick_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "currentWood_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resourceStat_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "treeSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "pickableResourcesSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resourceSourcePairsSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resourcesDeliveredSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ghostCitizenReferences_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resourcesStatisticSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resourcesSourcesSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "enemyCitizenInterestPointsSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "enemyCitizensSaveData_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "customResource_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "currentResearchId_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "completeBuildings_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "completeResearches_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "openResearchAfterComplete_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "inBuild_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "inBuildPause_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "constructionWorkCollector_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "woodRestriction_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "constructionTime_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "buildingDestroyRequest_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ConstructionState_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "woodStored_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "WoodPriceCollected_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "resourceType_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "gatheredDamageAmount_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "undeadCitizenConversionReferenceId_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "catchResourceType_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "catchResourceCount_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "isGhostCitizen_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Day_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Wood_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "Population_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "buildingReferenceId_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CitizenEntityReferenceId_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "foodCurrentDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "foodLastDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "woodCurrentDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "woodLastDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "stoneCurrentDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "stoneLastDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ironCurrentDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "ironLastDayDelivered_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "CitizenReferenceId_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "currentDayStatistic_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "lastDayStatistic_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "wood_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "treesCutted_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "treesPlanted_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "woodConsuming_Property",
+    "fields": [],
+    "methods": []
+  },
+  {
+    "fullName": "gatheredGold_Property",
+    "fields": [],
+    "methods": []
+  }
+]

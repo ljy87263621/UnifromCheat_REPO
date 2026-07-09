@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries/>
+  <UserdefinedSymbols/>
+  <LuaScript>
+local out_path = [[C:\Users\ljy87\AppData\Local\Temp\ce_probe_loader_result.txt]]
+local out = assert(io.open(out_path, "w"))
+out:write("loaded=", os.date(), "\n")
+out:write("opened_process_id=", tostring(getOpenedProcessID()), "\n")
+out:write("process=", tostring(process), "\n")
+out:close()
+  </LuaScript>
+</CheatTable>

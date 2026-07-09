@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/diplomacy-trainer/ipc/protocol.schema.json",
+  "title": "Diplomacy Trainer DLL IPC",
+  "description": "UTF-8 JSON line protocol for the injected DLL runtime named pipe.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/response" }
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": ["id", "command", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "command": {
+          "type": "string",
+          "enum": [
+            "health",
+            "definition",
+            "status",
+            "resolve",
+            "hook.set",
+            "resource.read",
+            "resource.write",
+            "logs.tail",
+            "shutdown"
+          ]
+        },
+        "payload": { "type": "object" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["id", "ok", "payload", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "ok": { "type": "boolean" },
+        "payload": { "type": ["object", "null"] },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["code", "message"],
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "invalid_request",
+                    "module_not_loaded",
+                    "signature_not_found",
+                    "signature_ambiguous",
+                    "original_bytes_mismatch",
+                    "hook_not_active",
+                    "resource_state_unresolved",
+                    "write_rejected",
+                    "version_unsupported",
+                    "phase_gate_locked",
+                    "internal_error"
+                  ]
+                },
+                "message": { "type": "string" }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
