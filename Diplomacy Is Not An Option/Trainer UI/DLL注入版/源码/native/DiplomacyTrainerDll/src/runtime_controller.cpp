@@ -646,6 +646,13 @@ OverlayActionResult RuntimeController::HandleOverlayAction(const OverlayActionRe
         }
         return {true, request.name + (request.enabled ? " enabled" : " disabled")};
     }
+    if (request.command == "shutdown") {
+        logger_.Info("overlay_shutdown_requested");
+        RestoreHooks();
+        overlay_.Hide();
+        ScheduleShutdown();
+        return {true, "trainer is unloading"};
+    }
     return {false, "unknown overlay action"};
 }
 

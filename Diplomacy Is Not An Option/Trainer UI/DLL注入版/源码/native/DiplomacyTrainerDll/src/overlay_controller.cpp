@@ -72,6 +72,7 @@ struct UiText {
     const wchar_t* click_to_toggle;
     const wchar_t* log_title;
     const wchar_t* no_logs;
+    const wchar_t* exit_label;
     const wchar_t* footer;
 };
 
@@ -102,6 +103,7 @@ const UiText& Text(bool chinese) {
         L"Click to toggle",
         L"Log",
         L"No log entries yet",
+        L"Exit Trainer",
         L"Native interactive overlay | click fields, type numbers, press Enter or Apply | mouse wheel or +/- scales",
     };
     static constexpr UiText zh{
@@ -130,6 +132,7 @@ const UiText& Text(bool chinese) {
         L"\u70b9\u51fb\u5207\u6362",
         L"\u65e5\u5fd7",
         L"\u6682\u65e0\u65e5\u5fd7",
+        L"\u9000\u51fa\u4fee\u6539\u5668",
         L"\u539f\u751f\u4ea4\u4e92\u60ac\u6d6e\u7a97 | \u70b9\u51fb\u8f93\u5165\u6570\u503c\uff0cEnter \u6216\u5199\u5165\u751f\u6548 | \u6eda\u8f6e\u6216 +/- \u7f29\u653e",
     };
     return chinese ? zh : english;
@@ -357,6 +360,10 @@ RECT ResearchToggleRect() {
 
 RECT LanguageToggleRect() {
     return RECT{694, 62, 862, 98};
+}
+
+RECT ExitButtonRect() {
+    return RECT{738, 626, 876, 660};
 }
 
 int ClampScalePercent(int scale_percent) {
@@ -957,7 +964,11 @@ void OverlayController::PaintBuffered(HWND hwnd, HDC target_dc, const RECT& rect
     const std::string message = last_message_.empty() ? view.safety : last_message_;
     DrawTextBox(dc, message, message_rect, RGB(145, 164, 168), small_font, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
-    RECT footer_rect{24, 636, 876, 660};
+    RECT exit = ExitButtonRect();
+    DrawRoundPanel(dc, exit, RGB(75, 35, 38), RGB(196, 92, 94));
+    DrawTextBox(dc, text.exit_label, exit, RGB(255, 224, 222), label_font, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+    RECT footer_rect{24, 636, exit.left - 14, 660};
     DrawTextBox(dc, text.footer,
         footer_rect,
         RGB(115, 137, 142),
@@ -1036,6 +1047,16 @@ void OverlayController::HandleMouseDown(int x, int y) {
     const std::string snapshot = SnapshotText();
     const SnapshotView view = ParseSnapshot(snapshot);
     const auto resources = ResourceOrder();
+
+    if (ContainsPoint(ExitButtonRect(), x, y)) {
+        focused_resource_.clear();
+        if (action_handler_) {
+            const auto result = action_handler_(OverlayActionRequest{"shutdown", {}, 0, false});
+            last_message_ = result.ok ? result.message : ("Failed: " + result.message);
+        }
+        InvalidateRect(window_, nullptr, FALSE);
+        return;
+    }
 
     if (ContainsPoint(LanguageToggleRect(), x, y)) {
         const bool chinese = !language_chinese_.load();

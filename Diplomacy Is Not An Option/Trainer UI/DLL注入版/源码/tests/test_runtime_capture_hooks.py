@@ -31,6 +31,15 @@ class RuntimeCaptureHookTests(unittest.TestCase):
         self.assertIn("overlay_.Hide();", shutdown)
         self.assertNotIn("RefreshOverlaySnapshot();", shutdown)
 
+    def test_overlay_shutdown_action_unloads_runtime(self) -> None:
+        text = RUNTIME.read_text(encoding="utf-8")
+        action = text[text.index("OverlayActionResult RuntimeController::HandleOverlayAction") : text.index("void RuntimeController::RestoreHooks")]
+        self.assertIn('request.command == "shutdown"', action)
+        self.assertIn("overlay_shutdown_requested", action)
+        self.assertIn("RestoreHooks();", action)
+        self.assertIn("overlay_.Hide();", action)
+        self.assertIn("ScheduleShutdown();", action)
+
 
 if __name__ == "__main__":
     unittest.main()
