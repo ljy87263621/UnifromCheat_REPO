@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "phase": "phase10_overlay_live",
+  "processId": 13028,
+  "processName": "Diplomacy is Not an Option",
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.13028",
+  "healthOk": true,
+  "resolveOk": true,
+  "loaded": true,
+  "overlayShowOk": true,
+  "overlayRunning": true,
+  "overlayVisible": true,
+  "hotkey": "F10",
+  "mode": "readonly",
+  "command": "overlay.show after Start-DiplomacyTrainer.ps1 -TargetPid 13028 -TimeoutMs 8000",
+  "note": "Runtime intentionally left active for manual in-game Overlay testing. No shutdown command was sent after this record.",
+  "generatedAt": "2026-07-09T18:10:12.3786285+08:00"
+}

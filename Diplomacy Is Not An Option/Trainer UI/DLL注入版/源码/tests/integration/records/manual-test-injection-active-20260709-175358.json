@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "phase": "manual_test_injection_active",
+  "processId": 13028,
+  "processName": "Diplomacy is Not an Option",
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.13028",
+  "healthOk": true,
+  "resolveOk": true,
+  "loaded": true,
+  "resolved": [
+    "coin",
+    "crystal",
+    "food",
+    "init",
+    "iron",
+    "research_instant",
+    "research_read",
+    "stone",
+    "wood"
+  ],
+  "active": {
+    "init": false,
+    "wood": false,
+    "stone": false,
+    "iron": false,
+    "research_instant": false
+  },
+  "resourceStateReady": false,
+  "command": ".\\Start-DiplomacyTrainer.ps1 -TargetPid 13028 -TimeoutMs 8000",
+  "note": "Runtime intentionally left active for manual in-game testing. No hook.set, resource.write, or shutdown command was sent after this record.",
+  "generatedAt": "2026-07-09T17:53:58.3249956+08:00"
+}

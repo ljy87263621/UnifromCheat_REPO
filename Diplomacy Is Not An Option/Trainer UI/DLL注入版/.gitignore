@@ -1,0 +1,6 @@
+构建产物/
+源码/managed/**/bin/
+源码/managed/**/obj/
+源码/.pytest_cache/
+源码/**/__pycache__/
+源码/*.log

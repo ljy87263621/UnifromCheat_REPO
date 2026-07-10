@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-07-09T18:30:39+08:00",
+  "pid": 13028,
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.13028",
+  "injectionScriptOk": true,
+  "resolveOk": true,
+  "overlayShowOk": true,
+  "overlayStatusOk": true,
+  "overlayRunning": true,
+  "overlayVisible": true,
+  "hotkey": "F10",
+  "mode": "readonly",
+  "snapshotHasResources": true,
+  "snapshotHasSafety": true,
+  "loaded": true,
+  "resolvedCount": 9,
+  "resourceStateReady": false,
+  "note": "Native GDI read-only overlay shown for manual visual test; health was omitted from this record because repeated manual health requests returned ERROR_BROKEN_PIPE while other IPC commands remained healthy."
+}

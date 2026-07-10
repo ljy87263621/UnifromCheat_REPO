@@ -1,0 +1,169 @@
+{
+  "note": "Phase 6 installs capture hooks and restores them with shutdown; it sends no resource.write command.",
+  "shutdownOk": true,
+  "verifiedCommands": [
+    "health",
+    "resolve",
+    "hook.set",
+    "status",
+    "resource.read",
+    "shutdown"
+  ],
+  "resources": [
+    "food",
+    "wood",
+    "stone",
+    "iron"
+  ],
+  "phase": "resource_hooks_live",
+  "resourceResults": {
+    "food": true,
+    "iron": true,
+    "stone": true,
+    "wood": true
+  },
+  "processId": 13028,
+  "enabledHooks": [
+    "init",
+    "wood",
+    "stone",
+    "iron"
+  ],
+  "processName": "Diplomacy is Not an Option",
+  "responses": [
+    {
+      "command": "health",
+      "raw": "{\"id\":\"phase6-health\",\"ok\":true,\"payload\":{\"runtime\":\"dll\",\"pid\":13028,\"version\":\"0.1.0\",\"pipe\":\"\\\\\\\\.\\\\pipe\\\\DiplomacyTrainerDll.13028\"},\"error\":null}\n"
+    },
+    {
+      "command": "resolve",
+      "raw": "{\"id\":\"phase6-resolve\",\"ok\":true,\"payload\":{\"loaded\":true,\"module\":\"lib_burst_generated.dll\",\"moduleBase\":140712819949568,\"resolved\":{\"coin\":{\"rva\":2266635,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"crystal\":{\"rva\":2150155,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"food\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"init\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"iron\":{\"rva\":2535529,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"research_instant\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"research_read\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"stone\":{\"rva\":1829283,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"wood\":{\"rva\":1829062,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"}}},\"error\":null}\n"
+    },
+    {
+      "command": "hook.set",
+      "raw": "{\"id\":\"phase6-enable-init\",\"ok\":true,\"payload\":{\"name\":\"init\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+    },
+    {
+      "command": "hook.set",
+      "raw": "{\"id\":\"phase6-enable-wood\",\"ok\":true,\"payload\":{\"name\":\"wood\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+    },
+    {
+      "command": "hook.set",
+      "raw": "{\"id\":\"phase6-enable-stone\",\"ok\":true,\"payload\":{\"name\":\"stone\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+    },
+    {
+      "command": "hook.set",
+      "raw": "{\"id\":\"phase6-enable-iron\",\"ok\":true,\"payload\":{\"name\":\"iron\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+    },
+    {
+      "command": "status",
+      "raw": "{\"id\":\"phase6-status\",\"ok\":true,\"payload\":{\"loaded\":true,\"module\":\"lib_burst_generated.dll\",\"moduleBase\":140712819949568,\"resolved\":{\"coin\":{\"rva\":2266635,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"crystal\":{\"rva\":2150155,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"food\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"init\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"iron\":{\"rva\":2535529,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"research_instant\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"research_read\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"stone\":{\"rva\":1829283,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"wood\":{\"rva\":1829062,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"}},\"active\":{\"init\":true,\"wood\":true,\"stone\":true,\"iron\":true,\"research_instant\":false},\"resourceStateReady\":false,\"phase\":\"resolver_ready\"},\"error\":null}\n"
+    },
+    {
+      "command": "resource.read",
+      "raw": "{\"id\":\"phase6-read-food\",\"ok\":true,\"payload\":{\"name\":\"food\",\"address\":2255556548612,\"value\":850},\"error\":null}\n"
+    },
+    {
+      "command": "resource.read",
+      "raw": "{\"id\":\"phase6-read-wood\",\"ok\":true,\"payload\":{\"name\":\"wood\",\"address\":2255556614148,\"value\":3753},\"error\":null}\n"
+    },
+    {
+      "command": "resource.read",
+      "raw": "{\"id\":\"phase6-read-stone\",\"ok\":true,\"payload\":{\"name\":\"stone\",\"address\":2255579289028,\"value\":3518},\"error\":null}\n"
+    },
+    {
+      "command": "resource.read",
+      "raw": "{\"id\":\"phase6-read-iron\",\"ok\":true,\"payload\":{\"name\":\"iron\",\"address\":2255579534788,\"value\":3073},\"error\":null}\n"
+    },
+    {
+      "command": "shutdown",
+      "raw": "{\"id\":\"phase6-shutdown\",\"ok\":true,\"payload\":{\"restored\":true,\"active\":{\"init\":false,\"wood\":false,\"stone\":false,\"iron\":false,\"research_instant\":false}},\"error\":null}\n"
+    }
+  ],
+  "injectorOutput": {
+    "ok": true,
+    "pid": 13028,
+    "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.13028",
+    "phase": "resource_hooks_live",
+    "verifiedCommands": [
+      "health",
+      "resolve",
+      "hook.set",
+      "status",
+      "resource.read",
+      "shutdown"
+    ],
+    "enabledHooks": [
+      "init",
+      "wood",
+      "stone",
+      "iron"
+    ],
+    "resources": [
+      "food",
+      "wood",
+      "stone",
+      "iron"
+    ],
+    "resourceResults": {
+      "food": true,
+      "iron": true,
+      "stone": true,
+      "wood": true
+    },
+    "shutdownOk": true,
+    "responses": [
+      {
+        "command": "health",
+        "raw": "{\"id\":\"phase6-health\",\"ok\":true,\"payload\":{\"runtime\":\"dll\",\"pid\":13028,\"version\":\"0.1.0\",\"pipe\":\"\\\\\\\\.\\\\pipe\\\\DiplomacyTrainerDll.13028\"},\"error\":null}\n"
+      },
+      {
+        "command": "resolve",
+        "raw": "{\"id\":\"phase6-resolve\",\"ok\":true,\"payload\":{\"loaded\":true,\"module\":\"lib_burst_generated.dll\",\"moduleBase\":140712819949568,\"resolved\":{\"coin\":{\"rva\":2266635,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"crystal\":{\"rva\":2150155,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"food\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"init\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"iron\":{\"rva\":2535529,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"research_instant\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"research_read\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"stone\":{\"rva\":1829283,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"wood\":{\"rva\":1829062,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"}}},\"error\":null}\n"
+      },
+      {
+        "command": "hook.set",
+        "raw": "{\"id\":\"phase6-enable-init\",\"ok\":true,\"payload\":{\"name\":\"init\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+      },
+      {
+        "command": "hook.set",
+        "raw": "{\"id\":\"phase6-enable-wood\",\"ok\":true,\"payload\":{\"name\":\"wood\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+      },
+      {
+        "command": "hook.set",
+        "raw": "{\"id\":\"phase6-enable-stone\",\"ok\":true,\"payload\":{\"name\":\"stone\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+      },
+      {
+        "command": "hook.set",
+        "raw": "{\"id\":\"phase6-enable-iron\",\"ok\":true,\"payload\":{\"name\":\"iron\",\"active\":true,\"slotCount\":2},\"error\":null}\n"
+      },
+      {
+        "command": "status",
+        "raw": "{\"id\":\"phase6-status\",\"ok\":true,\"payload\":{\"loaded\":true,\"module\":\"lib_burst_generated.dll\",\"moduleBase\":140712819949568,\"resolved\":{\"coin\":{\"rva\":2266635,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"crystal\":{\"rva\":2150155,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"food\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"init\":{\"rva\":2535753,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"iron\":{\"rva\":2535529,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"research_instant\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"research_read\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"stone\":{\"rva\":1829283,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"wood\":{\"rva\":1829062,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"}},\"active\":{\"init\":true,\"wood\":true,\"stone\":true,\"iron\":true,\"research_instant\":false},\"resourceStateReady\":false,\"phase\":\"resolver_ready\"},\"error\":null}\n"
+      },
+      {
+        "command": "resource.read",
+        "raw": "{\"id\":\"phase6-read-food\",\"ok\":true,\"payload\":{\"name\":\"food\",\"address\":2255556548612,\"value\":850},\"error\":null}\n"
+      },
+      {
+        "command": "resource.read",
+        "raw": "{\"id\":\"phase6-read-wood\",\"ok\":true,\"payload\":{\"name\":\"wood\",\"address\":2255556614148,\"value\":3753},\"error\":null}\n"
+      },
+      {
+        "command": "resource.read",
+        "raw": "{\"id\":\"phase6-read-stone\",\"ok\":true,\"payload\":{\"name\":\"stone\",\"address\":2255579289028,\"value\":3518},\"error\":null}\n"
+      },
+      {
+        "command": "resource.read",
+        "raw": "{\"id\":\"phase6-read-iron\",\"ok\":true,\"payload\":{\"name\":\"iron\",\"address\":2255579534788,\"value\":3073},\"error\":null}\n"
+      },
+      {
+        "command": "shutdown",
+        "raw": "{\"id\":\"phase6-shutdown\",\"ok\":true,\"payload\":{\"restored\":true,\"active\":{\"init\":false,\"wood\":false,\"stone\":false,\"iron\":false,\"research_instant\":false}},\"error\":null}\n"
+      }
+    ],
+    "error": null
+  },
+  "ok": true,
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.13028"
+}

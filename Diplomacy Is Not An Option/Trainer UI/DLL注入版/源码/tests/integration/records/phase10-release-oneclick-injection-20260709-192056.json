@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "phase": "phase10_release_oneclick_injection",
+  "processId": 45036,
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.45036",
+  "packageRoot": "D:\\Documents\\Trainer\\Diplomacy Is Not An Option\\Trainer UI\\DLL注入版\\构建产物\\release\\DiplomacyTrainerDll",
+  "command": ".\\DiplomacyTrainer.exe --pid 45036 --timeout-ms 12000",
+  "statusRaw": "{\"id\":\"record-status\",\"ok\":true,\"payload\":{\"loaded\":true,\"module\":\"lib_burst_generated.dll\",\"moduleBase\":140711327563776,\"resolved\":{\"coin\":{\"rva\":2266635,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"crystal\":{\"rva\":2150155,\"matchCount\":4,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"research_instant\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"research_read\":{\"rva\":7183647,\"matchCount\":2,\"ambiguous\":true,\"selectionMethod\":\"candidate_index\"},\"stone\":{\"rva\":11933379,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"},\"wood\":{\"rva\":11933158,\"matchCount\":1,\"ambiguous\":false,\"selectionMethod\":\"single\"}},\"active\":{\"init\":true,\"wood\":true,\"stone\":true,\"iron\":true,\"research_instant\":false},\"resourceStateReady\":true,\"phase\":\"resolver_ready\"},\"error\":null}\n",
+  "overlayRaw": "{\"id\":\"record-overlay\",\"ok\":true,\"payload\":{\"running\":true,\"visible\":false,\"hotkey\":\"F10\",\"mode\":\"interactive\",\"snapshot\":\"Diplomacy Trainer DLL - Phase 10 Overlay\\nF10: show/hide | Mode: interactive\\nPID: 45036\\nPipe: \\\\\\\\.\\\\pipe\\\\DiplomacyTrainerDll.45036\\nModule: loaded (lib_burst_generated.dll)\\nResolved: 6/9\\nHooks: init=ON wood=ON stone=ON iron=ON research_instant=off\\nResources: food=ready wood=ready stone=ready iron=ready crystal=waiting coin=waiting\\nResourceValues: food=394 wood=3962 stone=3679 iron=3152 crystal=- coin=-\\nResourceState: ready\\nOverlay accepts resource value input; writes apply immediately.\"},\"error\":null}\n",
+  "note": "Release one-click EXE injection left runtime active for manual in-game testing; no shutdown sent after this record."
+}

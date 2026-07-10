@@ -6,6 +6,7 @@
 
 #include <windows.h>
 
+#include "diplomacy/capture_hook_planner.h"
 #include "diplomacy/hook_manager.h"
 #include "diplomacy/stub_builder.h"
 
@@ -146,6 +147,42 @@ void TestHookManagerRejectsOriginalMismatch() {
     VirtualFree(page, 0, MEM_RELEASE);
 }
 
+void TestCaptureHookPlannerBuildsRequestAndSlotBindings() {
+    auto* page = static_cast<std::uint8_t*>(VirtualAlloc(nullptr, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE));
+    assert(page != nullptr);
+    std::memcpy(page, "\x45\x2B\x54\x13\x44\x90\x90\x90", 8);
+
+    auto* cave = page + 128;
+    const auto plan = diplomacy::BuildCaptureHookPlan(
+        "wood",
+        page,
+        cave,
+        Bytes({0x45, 0x2B, 0x54, 0x13, 0x44}),
+        5,
+        {"rax", "rdx"});
+
+    assert(plan.request.name == "wood");
+    assert(plan.request.target == page);
+    assert(plan.request.cave == cave);
+    assert(plan.request.overwrite_len == 5);
+    assert(plan.stub.code.size() > 5);
+    assert(plan.slot_bindings.size() == 2);
+    assert(plan.slot_bindings.at(0).feature_name == "wood");
+    assert(plan.slot_bindings.at(0).slot_name == "rax");
+    assert(plan.slot_bindings.at(0).slot_address == plan.stub.slot_addresses.at("rax"));
+    assert(plan.slot_bindings.at(1).slot_name == "rdx");
+
+    diplomacy::HookManager manager;
+    const auto enabled = manager.Enable(plan.request);
+    assert(enabled.ok);
+    assert(page[0] == 0xE9);
+    const auto disabled = manager.DisableAll();
+    assert(disabled.ok);
+    assert(std::memcmp(page, "\x45\x2B\x54\x13\x44", 5) == 0);
+
+    VirtualFree(page, 0, MEM_RELEASE);
+}
+
 }  // namespace
 
 int main() {
@@ -154,5 +191,6 @@ int main() {
     TestActionStubsMatchPythonBuilders();
     TestHookManagerPatchesAndRestoresTestMemory();
     TestHookManagerRejectsOriginalMismatch();
+    TestCaptureHookPlannerBuildsRequestAndSlotBindings();
     return 0;
 }

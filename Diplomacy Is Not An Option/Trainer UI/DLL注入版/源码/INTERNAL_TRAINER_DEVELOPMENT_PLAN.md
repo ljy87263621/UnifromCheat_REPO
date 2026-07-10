@@ -37,8 +37,8 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\Standalone版\源码
 | wood | `0x1BE8C6` | 木材捕获 Hook |
 | stone | `0x1BE9A3` | 石材捕获 Hook |
 | iron | `0x26B069` | 铁捕获 Hook |
-| crystal | `0x20CF0B` | 宽资源签名，当前主要由 ResourceState 扫描支持 |
-| coin | `0x22960B` | 宽资源签名，当前主要由 ResourceState 扫描支持 |
+| soul | `CurrentSouls` ECS singleton；诊断偏移 `GameState.ResourceState +0x18` | 灵魂水晶，DLL 内部符号使用 `soul`；正式读写优先通过 `DiplomacyTrainerManagedBridge.dll` 调用 Unity.Entities 单例，不再使用误命中的 `crystal` Burst 候选点 |
+| coin | `CurrentMoney` ECS singleton；诊断偏移 `GameState.ResourceState +0x14` | 金币，正式读写优先通过 `DiplomacyTrainerManagedBridge.dll` 调用 Unity.Entities 单例；`GameState.ResourceState` 和基础资源扫描只作为降级诊断路径 |
 | research_read / research_instant | `0x6D9D1F` | 科技进度读取与瞬间研究 |
 
 当前外部 GUI 只在侧边栏保留 `Overview / Features / Logs`。内部版应延续这个布局：资源和科技作为 `Features` 页内子模块，不在功能页常态显示模块基址；模块基址只进入诊断日志和调试状态。
@@ -59,7 +59,7 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\FEATURE_EXPANSION_ROA
 | 第二批 7~9 | 军队/人口上限、食物消耗倍率、快速修理 | 作为 Phase 10 之后的增强项，复用倍率/进度类参数命令 |
 | 第 10 项 | 友军无敌 | 默认 `internal-first`，外部修改器不优先实现；必须在 DLL 内根据实体、阵营、玩家建筑或单位归属过滤后再阻止扣血 |
 
-内部注入版新增拓展功能时，禁止只改 GUI 开关。每个功能都必须同时补齐：manifest 字段、状态门控、只读签名验证、启用/禁用恢复测试、实机记录和文档状态更新。
+内部注入版新增拓展功能时，禁止只改 GUI 开关。每个功能都必须同时补齐：manifest 字段、状态门控、签名验证、启用/禁用恢复测试、实机记录和文档状态更新。
 
 ## 2. 范围边界
 
@@ -70,16 +70,14 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\FEATURE_EXPANSION_ROA
 - 注入 `Diplomacy is Not an Option.exe` 后在游戏进程内解析 `lib_burst_generated.dll`。
 - 启用、禁用并恢复资源捕获 Hook。
 - 启用、禁用并恢复瞬间研究 Hook。
-- 通过 ResourceState 解析食物、木材、石材、铁、金币、水晶的当前地址和值。
+- 通过 ResourceState 解析食物、木材、石材、铁、金币、灵魂水晶的当前地址和值。
 - 通过 IPC 接受 GUI 的读取、写入、Hook 切换和卸载命令。
 - 卸载时恢复原始字节、释放 code cave、停止 IPC 线程、写入最终日志。
 
 第一版不做：
 
-- 游戏内 Overlay 的完整 UI。
 - 在线/多人/反作弊规避。
 - 自动静默注入未知进程。
-- 未经用户点击确认的资源写入。
 - 对未确认版本强行套用 Hook。
 
 ## 3. 目标目录结构
@@ -112,7 +110,7 @@ Diplomacy Is Not An Option/
           integration/
       构建产物/
         DiplomacyTrainer.dll
-        DiplomacyTrainerInjector.exe
+        DiplomacyTrainer.exe
         manifest/
         logs/
 ```
@@ -155,7 +153,7 @@ DLL Runtime 在游戏进程内维护这些模块：
 | `PatternResolver` | 解析 AOB 签名，校验原始字节，选择候选 RVA |
 | `HookManager` | 安装/恢复 rel32 jump，管理 code cave 和原始字节 |
 | `StubBuilder` | 生成 capture / instant research / force float / force bool stub |
-| `ResourceState` | 根据捕获寄存器和结构偏移解析资源地址 |
+| `ResourceState` | `soul`/`coin` 优先通过托管桥读写 ECS `CurrentSouls` / `CurrentMoney`；Mono `GameState.ResourceState`、捕获寄存器和结构偏移扫描仅作为降级诊断路径 |
 | `FeatureRegistry` | 暴露功能定义、状态、风险等级和可用性 |
 | `IpcServer` | Named Pipe 服务，接收 GUI 命令并返回 JSON |
 | `Logger` | 环形内存日志 + 文件日志，供 GUI 拉取 |
@@ -171,9 +169,11 @@ DLL Runtime 在游戏进程内维护这些模块：
 
 GUI 页面不需要显示基址。`moduleBase`、目标地址、code cave 地址只作为日志、诊断导出和测试断言字段。
 
-### 4.4 可选 Overlay
+### 4.4 游戏内 Overlay
 
-Overlay 作为第二阶段之后的增强项，只复用 `FeatureRegistry` 和 `Localization` 数据，不与第一版 DLL IPC 交付绑定。若实现 Overlay，应优先做只读状态面板，再做交互控件。
+Overlay 复用 DLL Runtime 的状态快照和 IPC action handler，不引入 Unity/C# 运行依赖。注入成功后正常一键路径会自动 `overlay.show`，用户可用 `F10` 显示或隐藏。
+
+Phase 10 已实现 Native Win32 GDI 交互式 Overlay：顶部状态栏显示 PID、Pipe、模块、签名和资源状态；主体提供资源数值输入/Apply、`research_instant` 开关和自动 Hook 状态。窗口移除了 `WS_EX_TRANSPARENT` / `WS_EX_NOACTIVATE`，避免点击穿透；绘制使用双缓冲和较低刷新频率，游戏最小化时会同步隐藏。
 
 ## 5. IPC 协议设计
 
@@ -217,10 +217,14 @@ Overlay 作为第二阶段之后的增强项，只复用 `FeatureRegistry` 和 `
 | `definition` | `{}` | process、hooks、resources、localizationKeys | 对齐外部版 `/definition` |
 | `status` | `{}` | loaded、module、resolved、active、resourceStateReady | 对齐外部版 `/status`，基址字段仅诊断使用 |
 | `resolve` | `{ "features": ["init", "wood"] }` | resolved map | 手动触发解析 |
-| `hook.set` | `{ "name": "wood", "enabled": true }` | active map | 开关 Hook |
-| `resource.read` | `{ "name": "wood" }` | name、value、source | 读取资源 |
-| `resource.write` | `{ "name": "wood", "value": 9999 }` | name、value | 写资源，GUI 必须是用户显式动作 |
+| `hook.set` | `{ "name": "wood", "enabled": true }` / `{ "name": "research_instant", "enabled": true }` | active map | 开关 Hook；DLL 注入成功后自动启用 `init` / `wood` / `stone` / `iron` 捕获 Hook，`research_instant` 仍由用户显式启用 |
+| `resource.read` | `{ "name": "wood" }` | name、address、source、value | 读取资源；`soul`/`coin` 优先返回 `managed_bridge`，`source` 也用于诊断 `capture`、`mono_static` 或扫描降级来源 |
+| `resource.write` | `{ "name": "wood", "value": 9999 }` | name、address、source、value、retained | 写资源，GUI/Overlay 必须是用户显式动作；`retained=false` 表示游戏状态在写后短时间内覆盖了该值 |
 | `logs.tail` | `{ "after": 0 }` | entries、next | 拉取日志 |
+| `overlay.status` | `{}` | running、visible、hotkey、mode、snapshot | 获取 Phase 10 交互式 Overlay 状态 |
+| `overlay.show` | `{}` | running、visible、hotkey、mode、snapshot | 显示 Overlay |
+| `overlay.hide` | `{}` | running、visible、hotkey、mode、snapshot | 隐藏 Overlay |
+| `overlay.toggle` | `{}` | running、visible、hotkey、mode、snapshot | 切换 Overlay 显示状态 |
 | `shutdown` | `{ "restore": true }` | restored、active | 恢复 Hook 并停止 Runtime |
 
 错误响应必须包含稳定错误码：
@@ -233,7 +237,8 @@ Overlay 作为第二阶段之后的增强项，只复用 `FeatureRegistry` 和 `
 | `original_bytes_mismatch` | 目标字节不是预期原始字节 |
 | `hook_not_active` | 读取依赖的 Hook 未激活 |
 | `resource_state_unresolved` | ResourceState 尚未建立 |
-| `write_rejected` | 写入值越界或缺少用户确认字段 |
+| `phase_gate_locked` | 当前 Phase 未解锁该 Hook |
+| `write_rejected` | 写入值越界或写入保护失败 |
 | `version_unsupported` | 游戏版本或模块校验不匹配 |
 
 ## 6. 外部版到内部版迁移表
@@ -263,11 +268,11 @@ Overlay 作为第二阶段之后的增强项，只复用 `FeatureRegistry` 和 `
 | Phase 3 | 签名解析等价 | 将外部 `OfflineResolver` 迁移为进程内 `PatternResolver` | ModuleResolver、PatternResolver、feature manifest 到 C++ 表 | 对 fixture 或磁盘 DLL 的解析结果与外部版 RVA 基线一致；原始字节不匹配会拒绝 |
 | Phase 4 | Hook 基础设施 | 迁移 x64 stub 和 HookManager，先在测试宿主验证 | StubBuilder、HookManager、code cave 分配、恢复逻辑 | rel32/stub 字节测试通过；测试宿主中启用/禁用 Hook 后原始字节可恢复 |
 | Phase 5 | 实机只读注入 | 对真实游戏进程做只读连接和解析，不改游戏代码 | 实机 `resolve`、`status`、日志导出 | 能定位 `lib_burst_generated.dll` 并解析已确认 Hook；不写 target bytes |
-| Phase 6 | 资源捕获 Hook | 实机逐个启用 `init`、`wood`、`stone`、`iron` 捕获 Hook | ResourceState、ResourceService、资源读取 | 六类资源可读取；关闭 Hook 后目标字节恢复；crystal/coin 依赖 ResourceState 的错误可解释 |
-| Phase 7 | 功能写入闭环 | 接入资源写入和 `research_instant`，加用户确认与安全限制 | `resource.write`、`hook.set research_instant`、写入审计日志 | 写入必须带 `userConfirmed: true`；资源值和研究功能可验证；shutdown 后全部恢复 |
-| Phase 8 | GUI 集成 | Standalone GUI 增加 `dll-ipc` backend，保留当前功能页结构 | `DllIpcTrainerBackend`、backend 切换、GUI tests | Features 页承载资源和科技子模块；基址只进入日志/诊断；现有 GUI model 测试通过 |
-| Phase 9 | 打包发布 | 生成 DLL 注入版发布目录和验证报告 | `DiplomacyTrainer.dll`、`DiplomacyTrainerInjector.exe`、manifest、coverage、verification matrix | 构建产物只进入 `DLL注入版\构建产物`；发布包可从空目录启动注入流程 |
-| Phase 10 | 后续增强 | 扩展建造/训练/速度、Overlay、WinUI 生产迁移 | 新 Hook、Overlay 只读面板、WinUI backend | 不影响 Phase 9 稳定包；每个增强功能有独立签名确认和回滚测试 |
+| Phase 6 | 资源捕获 Hook | 实机逐个启用 `init`、`wood`、`stone`、`iron` 捕获 Hook | ResourceState、ResourceService、资源读取 | 六类资源可读取；关闭 Hook 后目标字节恢复；`soul`/`coin` 依赖 ResourceState 的错误可解释 |
+| Phase 7 | 功能写入闭环 | 接入资源写入和 `research_instant`，保留范围门控与安全限制 | `resource.write`、`hook.set research_instant`、写入审计日志 | 资源值和研究功能可验证；shutdown 后全部恢复 |
+| Phase 8 | UI 对接契约 | DLL 注入版冻结 `dll-ipc` Named Pipe 协议，供外部 GUI 或脚本连接 | `definition`、`status`、`hook.set`、`resource.read/write`、错误码 | DLL 发布包不修改 Standalone 源码；外部 GUI 只按协议接入；基址只进入日志/诊断 |
+| Phase 9 | 打包发布 | 生成 DLL 注入版发布目录和验证报告 | `DiplomacyTrainer.dll`、`DiplomacyTrainer.exe`、`DiplomacyTrainerManagedBridge.dll`、manifest、coverage、verification matrix | 构建产物只进入 `DLL注入版\构建产物`；发布包按 `release\vX.Y.Z` 分离，可从空目录一键启动注入流程 |
+| Phase 10 | 后续增强 | 扩展建造/训练/速度、Overlay、WinUI 生产迁移 | 新 Hook、Native GDI 交互式 Overlay、WinUI backend | 交互式 Overlay 已验证并支持缩放、字体随窗口大小自适应、扩大 Log 区；不影响 Phase 9 稳定包；每个写入型增强功能有签名验证和回滚测试 |
 
 ### Phase 依赖关系
 
@@ -299,7 +304,7 @@ Phase 5 之前禁止对真实游戏进程写入 Hook。Phase 7 之前禁止对�
 | Phase 5 | Task 9 的只读实机验证 | 真实游戏只读解析 |
 | Phase 6 | Task 6、Task 9 的 Hook 实机验证 | 资源捕获和 ResourceState |
 | Phase 7 | Task 6、Task 7、Task 9 的写入验证 | 资源写入和瞬间研究 |
-| Phase 8 | Task 7 的 GUI Adapter | 接入现有 Standalone GUI |
+| Phase 8 | Task 7 的 DLL IPC 对接契约 | 冻结 DLL 端协议；GUI 实现不进入 DLL 发布包 |
 | Phase 9 | Task 8、Task 9 | 打包、覆盖率、发布验证 |
 | Phase 10 | 版本增强项 | 第一版之后再排期 |
 
@@ -315,8 +320,9 @@ Phase 5 之前禁止对真实游戏进程写入 Hook。Phase 7 之前禁止对�
 | M5 Read-only Live Ready | Phase 5 | 真实游戏只读验证通过 |
 | M6 Resource Read Ready | Phase 6 | 资源读取闭环 |
 | M7 Write Feature Ready | Phase 7 | 资源写入和科技 Hook 闭环 |
-| M8 GUI Ready | Phase 8 | Standalone GUI 可控制 DLL 后端 |
+| M8 IPC Contract Ready | Phase 8 | DLL 后端协议可供 GUI 或脚本对接 |
 | M9 Release Candidate | Phase 9 | 可打包交付 exe + dll |
+| M10 Read-only Overlay | Phase 10 | DLL 内置 F10 Native GDI 只读状态 Overlay |
 
 ## 8. 开发流程
 
@@ -394,7 +400,7 @@ Acceptance:
 
 Acceptance:
 
-- 使用外部版 fixtures 时，food、wood、stone、iron、crystal、coin、research 的 RVA 与基线一致。
+- 使用外部版 fixtures 时，food、wood、stone、iron、research 的 RVA 与基线一致；DLL 版 `soul`/`coin` 使用 ResourceState 偏移，不再暴露旧 `crystal`/`coin` 宽签名 Hook。
 - 原始字节不匹配时返回 `original_bytes_mismatch`，不安装 Hook。
 
 ### Task 5: Hook 与 Stub 迁移
@@ -429,16 +435,16 @@ Acceptance:
 - Create: `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\源码\native\DiplomacyTrainerDll\tests\ResourceStateTests.cpp`
 
 - [ ] 先通过 `init`、`wood`、`stone`、`iron` 捕获寄存器槽位建立已知资源地址。
-- [ ] 根据 `RESOURCE_STATE_OFFSETS` 推导统一 ResourceState 基址。
-- [ ] 对 `crystal` 和 `coin` 优先使用 ResourceState 偏移读取。
+- [x] 根据 `RESOURCE_STATE_OFFSETS` 推导统一 ResourceState 基址；DLL 将 Mono 静态 `GameState.ResourceState` 保留为缓存诊断路径，扫描候选只作为降级路径。
+- [x] 对 `soul` 和 `coin` 使用 `DiplomacyTrainerManagedBridge.dll` 读写 ECS `CurrentSouls` / `CurrentMoney`；ResourceState 偏移 `soul = +0x18`、`coin = +0x14` 只用于诊断回落。
 - [ ] 写入资源前校验地址可写、值范围为非负 32-bit 整数。
 - [ ] 写入日志记录资源名和值，不在普通 UI 返回裸地址。
 
 Acceptance:
 
 - 六类资源都能通过 `resource.read` 返回值。
-- 未建立 ResourceState 前读取 crystal/coin 返回 `resource_state_unresolved`。
-- 写入只由 `resource.write` 命令触发，并要求 payload 带 `userConfirmed: true`。
+- 未建立 ResourceState 前读取 `soul`/`coin` 返回 `resource_state_unresolved`。
+- 写入只由 `resource.write` 命令或 Overlay Apply 显式触发，不由轮询、启动或连接自动触发。
 
 ### Task 7: IPC Server 与 GUI Adapter
 
@@ -451,10 +457,10 @@ Acceptance:
 - Create: `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\Standalone版\源码\tests\test_dll_ipc_backend.py`
 
 - [x] DLL 端实现 `health`、`definition`、`status`、`hook.set`、`resource.read`、`resource.write`、`logs.tail`、`shutdown`。
-- [ ] GUI 端新增 `DllIpcTrainerBackend`，方法签名对齐当前 `ExternalTrainerBackend` 可用方法。
-- [ ] GUI 启动参数增加 backend 选择：`external` / `dll-ipc`。
-- [ ] `Features` 页继续承载资源与科技子模块，不新增资源页和科技页。
-- [ ] 基址、目标地址、code cave 地址只进入日志详情和诊断导出，不作为功能页常规字段。
+- [x] DLL IPC envelope 固定为 UTF-8 JSON line，返回 `ok`、`payload`、`error`，便于 GUI 或脚本统一处理。
+- [x] `definition` 与 `status` 输出包含 hooks、resources、resolved、active map，外部 UI 可在同一功能页承载资源与科技子模块。
+- [x] DLL 发布包不要求修改 Standalone 源码；GUI adapter 属于外部运行线的独立接入工作。
+- [x] 基址、目标地址、code cave 地址只进入日志详情和诊断导出，不作为功能页常规字段。
 
 Acceptance:
 
@@ -470,14 +476,15 @@ Acceptance:
 - Create: `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\源码\scripts\build-release.ps1`
 - Modify: `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\源码\README.md`
 
-- [ ] Release 构建输出 `DiplomacyTrainer.dll` 和 `DiplomacyTrainerInjector.exe`。
-- [ ] 复制 manifest、IPC schema、README 到 `构建产物\manifest`。
-- [ ] 日志默认输出到 `构建产物\logs` 或用户显式选择目录。
-- [ ] 构建脚本只处理 DLL 注入版目录，不覆盖 Standalone 构建产物。
+- [x] Release 构建输出 `DiplomacyTrainer.dll` 和包内一键启动 `DiplomacyTrainer.exe`。
+- [x] 复制 manifest、IPC schema、README 到 `构建产物\manifest`。
+- [x] 日志默认输出到 `构建产物\logs` 或用户显式选择目录。
+- [x] 构建脚本只处理 DLL 注入版目录，不覆盖 Standalone 构建产物。
+- [x] Release 包按版本号输出到 `构建产物\release\vX.Y.Z`，zip 使用 `DiplomacyTrainerDll-vX.Y.Z.zip`。
 
 Acceptance:
 
-- 构建产物目录包含 exe、dll、schema、manifest、README。
+- 构建产物目录包含单个启动 exe、dll、schema、manifest、README。
 - 清理构建不会删除源码和 Standalone 产物。
 
 ### Task 9: 分阶段验证
@@ -487,12 +494,12 @@ Acceptance:
 - Create: `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\源码\tests\integration\verification_matrix.md`
 - Create: `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\源码\tests\fixtures\README.md`
 
-- [ ] 离线签名测试：对 fixture DLL 验证 AOB、RVA、原始字节。
+- [x] 离线签名测试：`diplomacy_resolver_tests` 覆盖 AOB、RVA 选择和原始字节拒绝；第三方游戏 fixture DLL 不入仓，策略见 `tests/fixtures/README.md`。
 - [x] 测试宿主进程：注入空宿主，验证 Runtime 生命周期、IPC、卸载。
-- [ ] 只读实机验证：启动游戏后只运行 `health`、`definition`、`status`、`resolve`。（DLL 内只读解析命令已接入；实机启动游戏后的 live 验证待执行）
-- [ ] Hook 实机验证：逐个启用 init/wood/stone/iron/research，确认可恢复。
-- [ ] 资源写入验证：每次只写一个资源，记录游戏内值变化和恢复路径。
-- [ ] 崩溃恢复验证：Hook 开启后执行 shutdown，确认原始字节恢复。
+- [x] 只读实机验证：启动游戏后只运行 `health`、`definition`、`resolve`、`status`、`logs.tail`、`shutdown`。记录：`tests/integration/records/readonly-live-20260709-143248.json`。
+- [x] Hook 实机验证：逐个启用 `init`、`wood`、`stone`、`iron` capture hooks，确认 `food`、`wood`、`stone`、`iron` 可读取，并在 shutdown 后恢复。记录：`tests/integration/records/resource-hooks-live-20260709-152332.json`。
+- [x] 资源写入验证：每次只写一个资源，记录游戏内值变化和恢复路径。记录：`tests/integration/records/write-features-live-20260709-162304.json`。
+- [x] 崩溃恢复验证：Hook 开启后执行 shutdown，确认原始字节恢复。覆盖于 Phase 6/7 实机记录和 `diplomacy_runtime_smoke`。
 
 Acceptance:
 
@@ -526,7 +533,7 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\构建�
 - 写入 Hook 时暂停其他线程或使用明确的受控 patch 窗口，写完调用 `FlushInstructionCache`。
 - 禁用 Hook 时先恢复原始字节，再释放 code cave。
 - DLL 卸载时必须遍历全部 active hooks；单个 Hook 恢复失败时继续恢复其他 Hook，并记录错误。
-- 资源写入必须是 GUI 明确用户动作，不能由轮询、启动、连接自动触发。
+- 资源写入必须是 GUI/Overlay/IPC 的明确用户动作，不能由轮询、启动、连接自动触发。
 - 未确认版本只允许 `health`、`definition`、`status` 和日志命令，不允许 Hook 和写资源。
 - 日志不记录完整用户路径以外的敏感环境信息，不记录无关进程列表。
 
@@ -534,7 +541,7 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\构建�
 
 第一版内部 DLL 注入版可发布的条件：
 
-- `DiplomacyTrainerInjector.exe` 能注入本游戏进程并连接 IPC。
+- `DiplomacyTrainer.exe` 能一键注入本游戏进程并连接 IPC。
 - DLL 能解析 `lib_burst_generated.dll` 并返回已确认 Hook 的 resolved 状态。
 - `init`、`wood`、`stone`、`iron`、`research_instant` 可启用和禁用。
 - 六类资源可读取，已建立 ResourceState 后可写入。
@@ -545,6 +552,6 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\构建�
 第二版增强项：
 
 - `instant_build`、`instant_train`、`free_build_train`、`citizen_move_speed` 的实机签名确认与 UI 暴露。
-- 游戏内 Overlay，只读状态优先。
+- 游戏内 Overlay 后续视觉/交互细节继续打磨；Native GDI 交互式面板已在 Phase 10 落地。
 - WinUI 3 生产 GUI backend 接入。
 - 自动生成 release notes 和验证报告。

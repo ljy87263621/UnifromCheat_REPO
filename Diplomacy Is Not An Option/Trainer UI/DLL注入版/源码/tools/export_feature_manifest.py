@@ -18,6 +18,9 @@ HEADER_PATH = (
     / "generated"
     / "features.hpp"
 )
+DLL_EXCLUDED_SIGNATURE_NAMES = {"crystal", "coin"}
+DLL_RESOURCE_NAMES = ("food", "wood", "stone", "iron", "soul", "coin")
+RESOURCE_STATE_FEATURE_NAME = "resource_state"
 
 
 def _load_features_module() -> Any:
@@ -52,19 +55,21 @@ def _feature_to_json(spec: Any) -> dict[str, Any]:
 
 def _resources_to_json(features: Any) -> list[dict[str, Any]]:
     resources = []
-    for name in features.RESOURCE_NAMES:
-        if name in features.RESOURCE_STATE_BACKED_NAMES:
+    for name in DLL_RESOURCE_NAMES:
+        if name in {"soul", "coin"}:
+            offset_key = "crystal" if name == "soul" else name
             resources.append(
                 {
                     "id": name,
                     "labelKey": name,
-                    "featureName": "resource_state",
+                    "featureName": RESOURCE_STATE_FEATURE_NAME,
                     "slots": [],
-                    "dynamicOffset": features.RESOURCE_STATE_OFFSETS[name],
+                    "dynamicOffset": features.RESOURCE_STATE_OFFSETS[offset_key],
                     "constantOffset": 0,
                 }
             )
             continue
+
         path = features.RESOURCE_VALUE_PATHS[name]
         resources.append(
             {
@@ -87,8 +92,10 @@ def _hooks_to_json(features: Any) -> list[dict[str, Any]]:
         "iron": ("iron", "resourceCaptureDesc"),
         "research_instant": ("researchInstant", "researchInstantDesc"),
     }
+    hook_names = list(features.BRIDGE_HOOK_NAMES)
+
     hooks = []
-    for name in features.BRIDGE_HOOK_NAMES:
+    for name in hook_names:
         spec = features.FEATURE_SPECS[name]
         label_key, description_key = hook_labels[name]
         hooks.append(
@@ -124,7 +131,7 @@ def _expansions_to_json(features: Any) -> list[dict[str, Any]]:
 
 def build_manifest() -> dict[str, Any]:
     features = _load_features_module()
-    feature_names = list(features.CONFIRMED_SIGNATURE_NAMES)
+    feature_names = [name for name in features.CONFIRMED_SIGNATURE_NAMES if name not in DLL_EXCLUDED_SIGNATURE_NAMES]
     return {
         "schemaVersion": 1,
         "source": "../Standalone版/源码/src/dino_trainer/common/features.py",

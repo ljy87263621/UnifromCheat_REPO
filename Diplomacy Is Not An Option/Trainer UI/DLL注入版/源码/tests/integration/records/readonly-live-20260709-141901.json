@@ -1,0 +1,12 @@
+{
+  "verifiedCommands": [
+    "health",
+    "shutdown"
+  ],
+  "processId": 13028,
+  "phase": "readonly_live",
+  "ok": true,
+  "note": "This script performs no hook.set or resource.write commands.",
+  "injectorOutput": "{\"ok\":true,\"pid\":13028,\"pipe\":\"\\\\\\\\.\\\\pipe\\\\DiplomacyTrainerDll.13028\",\"healthOk\":true,\"shutdownOk\":true,\"error\":null}",
+  "processName": "Diplomacy is Not an Option"
+}

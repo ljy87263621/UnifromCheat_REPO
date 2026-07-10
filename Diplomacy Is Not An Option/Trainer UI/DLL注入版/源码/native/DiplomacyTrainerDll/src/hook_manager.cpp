@@ -75,6 +75,17 @@ HookResult HookManager::Disable(const std::string& name) {
     return Ok();
 }
 
+HookResult HookManager::DisableAll() {
+    while (!active_.empty()) {
+        const std::string name = active_.begin()->first;
+        const auto result = Disable(name);
+        if (!result.ok) {
+            return result;
+        }
+    }
+    return Ok();
+}
+
 bool HookManager::IsActive(const std::string& name) const {
     return active_.contains(name);
 }

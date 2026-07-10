@@ -28,8 +28,6 @@ class ManifestExportTests(unittest.TestCase):
                 "wood",
                 "stone",
                 "iron",
-                "crystal",
-                "coin",
                 "init",
                 "research_read",
                 "research_instant",
@@ -41,9 +39,17 @@ class ManifestExportTests(unittest.TestCase):
             [hook["id"] for hook in manifest["hooks"]],
         )
         self.assertEqual(
-            ["food", "wood", "stone", "iron", "crystal", "coin"],
+            ["food", "wood", "stone", "iron", "soul", "coin"],
             [resource["id"] for resource in manifest["resources"]],
         )
+        resources = {resource["id"]: resource for resource in manifest["resources"]}
+        self.assertNotIn("crystal", resources)
+        self.assertEqual("resource_state", resources["soul"]["featureName"])
+        self.assertEqual([], resources["soul"]["slots"])
+        self.assertEqual(0x18, resources["soul"]["dynamicOffset"])
+        self.assertEqual("resource_state", resources["coin"]["featureName"])
+        self.assertEqual([], resources["coin"]["slots"])
+        self.assertEqual(0x14, resources["coin"]["dynamicOffset"])
         self.assertEqual(
             [
                 "instant_build",
@@ -60,7 +66,12 @@ class ManifestExportTests(unittest.TestCase):
     def test_generated_header_uses_static_feature_data(self) -> None:
         exporter = _load_exporter()
         header = exporter.build_header(exporter.build_manifest())
-        self.assertIn("inline constexpr std::array<FeatureSpec, 9> kFeatureSpecs", header)
+        self.assertIn("inline constexpr std::array<FeatureSpec, 7> kFeatureSpecs", header)
+        self.assertIn("inline constexpr std::array<HookDefinition, 5> kHookDefinitions", header)
+        self.assertNotIn('HookDefinition{"crystal"', header)
+        self.assertNotIn('HookDefinition{"coin"', header)
+        self.assertIn('ResourceDefinition{"soul", "soul", "resource_state", { "", "", "", "" }, 0u, 0x18u, 0x0u}', header)
+        self.assertIn('ResourceDefinition{"coin", "coin", "resource_state", { "", "", "", "" }, 0u, 0x14u, 0x0u}', header)
         self.assertIn("FeatureKind::InstantResearch", header)
         self.assertIn("kPipePrefix", header)
 

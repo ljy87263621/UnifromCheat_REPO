@@ -3,6 +3,11 @@
 #include <array>
 
 namespace diplomacy {
+namespace {
+
+constexpr DWORD kClientRequestTimeoutMs = 1000;
+
+}  // namespace
 
 IpcServer::IpcServer(Logger& logger, IpcRequestHandler handler)
     : logger_(logger), handler_(std::move(handler)) {}
@@ -70,6 +75,22 @@ void IpcServer::ServerLoop() {
 
 void IpcServer::HandleClient(HANDLE pipe) {
     std::array<char, 4096> buffer{};
+    DWORD available = 0;
+    const DWORD start = GetTickCount();
+    while (!stop_requested_.load()) {
+        if (!PeekNamedPipe(pipe, nullptr, 0, nullptr, &available, nullptr)) {
+            return;
+        }
+        if (available > 0) {
+            break;
+        }
+        if (GetTickCount() - start >= kClientRequestTimeoutMs) {
+            logger_.Warn("ipc_client_request_timeout");
+            return;
+        }
+        Sleep(10);
+    }
+
     DWORD bytes_read = 0;
     if (!ReadFile(pipe, buffer.data(), static_cast<DWORD>(buffer.size() - 1), &bytes_read, nullptr) || bytes_read == 0) {
         return;

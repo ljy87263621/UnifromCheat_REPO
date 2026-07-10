@@ -32,6 +32,7 @@ class HookManager {
 public:
     HookResult Enable(const HookRequest& request);
     HookResult Disable(const std::string& name);
+    HookResult DisableAll();
     bool IsActive(const std::string& name) const;
 
 private:

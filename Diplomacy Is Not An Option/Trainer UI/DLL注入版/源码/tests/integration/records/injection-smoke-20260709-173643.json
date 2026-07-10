@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "phase": "current_instance_injection_smoke",
+  "processId": 13028,
+  "processName": "Diplomacy is Not an Option",
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.13028",
+  "healthOk": true,
+  "shutdownOk": true,
+  "command": ".\\Start-DiplomacyTrainer.ps1 -TargetPid 13028 -TimeoutMs 8000 -ShutdownAfterHealth",
+  "note": "Smoke test only: no hook.set or resource.write commands were sent; runtime was shut down after health.",
+  "generatedAt": "2026-07-09T17:36:43.8936020+08:00"
+}

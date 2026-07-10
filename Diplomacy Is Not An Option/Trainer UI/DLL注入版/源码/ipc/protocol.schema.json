@@ -25,6 +25,10 @@
             "hook.set",
             "resource.read",
             "resource.write",
+            "overlay.status",
+            "overlay.show",
+            "overlay.hide",
+            "overlay.toggle",
             "logs.tail",
             "shutdown"
           ]
@@ -58,6 +62,7 @@
                     "original_bytes_mismatch",
                     "hook_not_active",
                     "resource_state_unresolved",
+                    "hook_unresolved",
                     "write_rejected",
                     "version_unsupported",
                     "phase_gate_locked",
