@@ -6,6 +6,7 @@ namespace diplomacy {
 namespace {
 
 constexpr DWORD kClientRequestTimeoutMs = 1000;
+constexpr DWORD kPipeBufferBytes = 65536;
 
 }  // namespace
 
@@ -51,8 +52,8 @@ void IpcServer::ServerLoop() {
             PIPE_ACCESS_DUPLEX,
             PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
             1,
-            8192,
-            8192,
+            kPipeBufferBytes,
+            kPipeBufferBytes,
             250,
             nullptr);
 

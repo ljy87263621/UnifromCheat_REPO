@@ -18,6 +18,7 @@ class IpcServerTests(unittest.TestCase):
         text = IPC_SERVER.read_text(encoding="utf-8")
         handle_client = text[text.index("void IpcServer::HandleClient") :]
         self.assertIn("kClientRequestTimeoutMs", text)
+        self.assertIn("kPipeBufferBytes = 65536", text)
         self.assertIn("PeekNamedPipe", handle_client)
         self.assertIn("GetTickCount", handle_client)
 

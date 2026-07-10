@@ -43,6 +43,7 @@ private:
     std::string HookSetPayload(std::string_view line);
     std::string ResourceReadPayload(std::string_view line);
     std::string ResourceWritePayload(std::string_view line);
+    std::string DebugResourcePayload(std::string_view line, bool write);
     std::string SetHookActive(const std::string& name, bool enabled);
     std::string WriteResourceValue(const std::string& name, std::int32_t value);
     void EnableStartupCaptureHooks();

@@ -32,6 +32,8 @@ public:
     void TrackCaptureSlot(std::string feature_name, std::string slot_name, std::uintptr_t slot_address);
     ResourceReadResult Read(const generated::ResourceDefinition& resource) const;
     ResourceReadResult Write(const generated::ResourceDefinition& resource, std::int32_t value) const;
+    std::string DebugProbe(std::string_view resource_id, std::int32_t value, bool write) const;
+    void ShutdownManagedBridgeDispatcher() const;
     bool HasFeatureCapture(const std::string& feature_name) const;
     bool HasAnyCapture() const;
 

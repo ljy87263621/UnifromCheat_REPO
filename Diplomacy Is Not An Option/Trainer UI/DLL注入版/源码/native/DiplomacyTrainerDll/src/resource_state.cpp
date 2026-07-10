@@ -1,12 +1,17 @@
 #include "diplomacy/resource_state.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstring>
+#include <iterator>
 #include <limits>
+#include <mutex>
 #include <sstream>
 #include <vector>
 
 #include <windows.h>
+
+#include "diplomacy/json_util.h"
 
 namespace diplomacy {
 namespace {
@@ -26,10 +31,14 @@ constexpr const char* kSourceManagedBridge = "managed_bridge";
 constexpr const char* kSourceCapturedAddress = "captured_address";
 constexpr const char* kSourceCapturedRegionScan = "captured_region_scan";
 constexpr const char* kSourceFallbackRegionScan = "fallback_region_scan";
-constexpr const char* kManagedBridgeDllName = "DiplomacyTrainerManagedBridge.dll";
+constexpr const char* kManagedBridgeDllNames[] = {
+    "DiplomacyTrainerManagedBridgeRuntime.dll",
+    "DiplomacyTrainerManagedBridge.dll",
+};
 constexpr const char* kManagedBridgeNamespace = "DiplomacyTrainer.ManagedBridge";
 constexpr const char* kManagedBridgeClass = "ResourceBridge";
 constexpr std::int32_t kManagedBridgeError = std::numeric_limits<std::int32_t>::min();
+constexpr UINT kManagedBridgeInvokeMessage = WM_APP + 0x310;
 
 using MonoDomain = void;
 using MonoThread = void;
@@ -57,6 +66,9 @@ using MonoDomainAssemblyOpen = MonoAssembly*(__cdecl*)(MonoDomain*, const char*)
 using MonoClassGetMethodFromName = MonoMethod*(__cdecl*)(MonoClass*, const char*, int);
 using MonoRuntimeInvoke = MonoObject*(__cdecl*)(MonoMethod*, void*, void**, MonoObject**);
 using MonoObjectUnbox = void*(__cdecl*)(MonoObject*);
+using MonoObjectToString = MonoObject*(__cdecl*)(MonoObject*, MonoObject**);
+using MonoStringToUtf8 = char*(__cdecl*)(MonoObject*);
+using MonoFree = void(__cdecl*)(void*);
 
 struct MonoApi {
     HMODULE module = nullptr;
@@ -76,6 +88,9 @@ struct MonoApi {
     MonoClassGetMethodFromName class_get_method_from_name = nullptr;
     MonoRuntimeInvoke runtime_invoke = nullptr;
     MonoObjectUnbox object_unbox = nullptr;
+    MonoObjectToString object_to_string = nullptr;
+    MonoStringToUtf8 string_to_utf8 = nullptr;
+    MonoFree free = nullptr;
 
     bool IsStaticFieldReady() const {
         return module != nullptr
@@ -103,7 +118,148 @@ struct MonoApi {
             && runtime_invoke != nullptr
             && object_unbox != nullptr;
     }
+
+    bool IsStringInvocationReady() const {
+        return IsInvocationReady() && string_to_utf8 != nullptr;
+    }
 };
+
+using ManagedBridgeDispatchCallback = bool (*)(void*);
+
+struct ManagedBridgeDispatchRequest {
+    ManagedBridgeDispatchCallback callback = nullptr;
+    void* context = nullptr;
+    bool result = false;
+};
+
+std::mutex g_managed_dispatch_mutex;
+HWND g_managed_dispatch_window = nullptr;
+WNDPROC g_managed_dispatch_original_proc = nullptr;
+DWORD g_managed_dispatch_thread_id = 0;
+
+LRESULT CALLBACK ManagedBridgeDispatcherWindowProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam) {
+    if (message == kManagedBridgeInvokeMessage) {
+        auto* request = reinterpret_cast<ManagedBridgeDispatchRequest*>(lparam);
+        if (request == nullptr || request->callback == nullptr) {
+            return 0;
+        }
+        request->result = request->callback(request->context);
+        return request->result ? 1 : 0;
+    }
+
+    WNDPROC original = g_managed_dispatch_original_proc;
+    return original != nullptr
+        ? CallWindowProcW(original, hwnd, message, wparam, lparam)
+        : DefWindowProcW(hwnd, message, wparam, lparam);
+}
+
+HWND FindManagedBridgeDispatchWindow() {
+    struct SearchState {
+        DWORD pid = 0;
+        HWND preferred = nullptr;
+        HWND fallback = nullptr;
+    } state{GetCurrentProcessId(), nullptr, nullptr};
+
+    EnumWindows(
+        [](HWND hwnd, LPARAM lparam) -> BOOL {
+            auto* search = reinterpret_cast<SearchState*>(lparam);
+            DWORD window_pid = 0;
+            GetWindowThreadProcessId(hwnd, &window_pid);
+            if (window_pid != search->pid || !IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER) != nullptr) {
+                return TRUE;
+            }
+
+            wchar_t class_name[128] = {};
+            GetClassNameW(hwnd, class_name, static_cast<int>(std::size(class_name)));
+            if (std::wstring_view(class_name).starts_with(L"DiplomacyTrainerOverlayWindow")) {
+                return TRUE;
+            }
+
+            wchar_t title[256] = {};
+            GetWindowTextW(hwnd, title, static_cast<int>(std::size(title)));
+            if (std::wstring_view(title).find(L"Diplomacy is Not an Option") != std::wstring_view::npos) {
+                search->preferred = hwnd;
+                return FALSE;
+            }
+            if (search->fallback == nullptr && std::wstring_view(class_name).find(L"UnityWndClass") != std::wstring_view::npos) {
+                search->fallback = hwnd;
+            }
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&state));
+    return state.preferred != nullptr ? state.preferred : state.fallback;
+}
+
+bool EnsureManagedBridgeDispatcher() {
+    std::lock_guard lock(g_managed_dispatch_mutex);
+    if (g_managed_dispatch_window != nullptr
+        && IsWindow(g_managed_dispatch_window)
+        && g_managed_dispatch_original_proc != nullptr) {
+        return true;
+    }
+
+    HWND window = FindManagedBridgeDispatchWindow();
+    if (window == nullptr) {
+        return false;
+    }
+
+    SetLastError(0);
+    WNDPROC original = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(
+        window,
+        GWLP_WNDPROC,
+        reinterpret_cast<LONG_PTR>(&ManagedBridgeDispatcherWindowProc)));
+    if (original == nullptr && GetLastError() != 0) {
+        return false;
+    }
+
+    g_managed_dispatch_window = window;
+    g_managed_dispatch_original_proc = original;
+    g_managed_dispatch_thread_id = GetWindowThreadProcessId(window, nullptr);
+    return true;
+}
+
+bool DispatchManagedBridgeCall(ManagedBridgeDispatchCallback callback, void* context) {
+    if (callback == nullptr || !EnsureManagedBridgeDispatcher()) {
+        return false;
+    }
+
+    if (GetCurrentThreadId() == g_managed_dispatch_thread_id) {
+        return callback(context);
+    }
+
+    auto* request = new ManagedBridgeDispatchRequest{callback, context, false};
+    DWORD_PTR message_result = 0;
+    const LRESULT sent = SendMessageTimeoutW(
+        g_managed_dispatch_window,
+        kManagedBridgeInvokeMessage,
+        0,
+        reinterpret_cast<LPARAM>(request),
+        SMTO_ABORTIFHUNG | SMTO_BLOCK,
+        5000,
+        &message_result);
+    if (sent == 0) {
+        return false;
+    }
+
+    const bool result = request->result;
+    delete request;
+    return result;
+}
+
+void ShutdownManagedBridgeDispatcherInternal() {
+    std::lock_guard lock(g_managed_dispatch_mutex);
+    if (g_managed_dispatch_window != nullptr
+        && IsWindow(g_managed_dispatch_window)
+        && g_managed_dispatch_original_proc != nullptr) {
+        SetWindowLongPtrW(
+            g_managed_dispatch_window,
+            GWLP_WNDPROC,
+            reinterpret_cast<LONG_PTR>(g_managed_dispatch_original_proc));
+    }
+    g_managed_dispatch_window = nullptr;
+    g_managed_dispatch_original_proc = nullptr;
+    g_managed_dispatch_thread_id = 0;
+}
 
 template <typename T>
 T LoadMonoProc(HMODULE module, const char* name) {
@@ -136,6 +292,9 @@ MonoApi LoadMonoApi() {
     api.class_get_method_from_name = LoadMonoProc<MonoClassGetMethodFromName>(api.module, "mono_class_get_method_from_name");
     api.runtime_invoke = LoadMonoProc<MonoRuntimeInvoke>(api.module, "mono_runtime_invoke");
     api.object_unbox = LoadMonoProc<MonoObjectUnbox>(api.module, "mono_object_unbox");
+    api.object_to_string = LoadMonoProc<MonoObjectToString>(api.module, "mono_object_to_string");
+    api.string_to_utf8 = LoadMonoProc<MonoStringToUtf8>(api.module, "mono_string_to_utf8");
+    api.free = LoadMonoProc<MonoFree>(api.module, "mono_free");
     return api;
 }
 
@@ -407,14 +566,78 @@ std::string ProcessDirectory() {
 
 std::vector<std::string> ManagedBridgeCandidatePaths() {
     std::vector<std::string> paths;
-    if (const std::string module_dir = ModuleDirectory(); !module_dir.empty()) {
-        paths.push_back(module_dir + "\\" + kManagedBridgeDllName);
+    for (const char* name : kManagedBridgeDllNames) {
+        if (const std::string module_dir = ModuleDirectory(); !module_dir.empty()) {
+            paths.push_back(module_dir + "\\" + name);
+        }
+        if (const std::string process_dir = ProcessDirectory(); !process_dir.empty()) {
+            paths.push_back(process_dir + "\\" + name);
+        }
+        paths.push_back(name);
     }
-    if (const std::string process_dir = ProcessDirectory(); !process_dir.empty()) {
-        paths.push_back(process_dir + "\\" + kManagedBridgeDllName);
-    }
-    paths.push_back(kManagedBridgeDllName);
     return paths;
+}
+
+std::string ManagedBridgeDebugErrorJson(
+    const char* method_name,
+    std::string_view stage,
+    const MonoApi& api,
+    const std::vector<std::string>& paths = {},
+    std::string_view detail = {}) {
+    std::ostringstream out;
+    out << "{\"ok\":false"
+        << ",\"nativeStage\":" << JsonString(stage)
+        << ",\"method\":" << JsonString(method_name)
+        << ",\"mono\":{"
+        << "\"module\":" << (api.module != nullptr ? "true" : "false")
+        << ",\"getRootDomain\":" << (api.get_root_domain != nullptr ? "true" : "false")
+        << ",\"domainGet\":" << (api.domain_get != nullptr ? "true" : "false")
+        << ",\"threadAttach\":" << (api.thread_attach != nullptr ? "true" : "false")
+        << ",\"assemblyGetImage\":" << (api.assembly_get_image != nullptr ? "true" : "false")
+        << ",\"classFromName\":" << (api.class_from_name != nullptr ? "true" : "false")
+        << ",\"domainAssemblyOpen\":" << (api.domain_assembly_open != nullptr ? "true" : "false")
+        << ",\"classGetMethodFromName\":" << (api.class_get_method_from_name != nullptr ? "true" : "false")
+        << ",\"runtimeInvoke\":" << (api.runtime_invoke != nullptr ? "true" : "false")
+        << ",\"objectUnbox\":" << (api.object_unbox != nullptr ? "true" : "false")
+        << ",\"objectToString\":" << (api.object_to_string != nullptr ? "true" : "false")
+        << ",\"stringToUtf8\":" << (api.string_to_utf8 != nullptr ? "true" : "false")
+        << ",\"free\":" << (api.free != nullptr ? "true" : "false")
+        << "}";
+    if (!detail.empty()) {
+        out << ",\"detail\":" << JsonString(detail);
+    }
+    if (!paths.empty()) {
+        out << ",\"candidatePaths\":[";
+        for (std::size_t index = 0; index < paths.size(); ++index) {
+            if (index != 0) {
+                out << ',';
+            }
+            out << JsonString(paths[index]);
+        }
+        out << "]";
+    }
+    out << "}";
+    return out.str();
+}
+
+std::string MonoObjectToUtf8String(const MonoApi& api, MonoObject* object) {
+    if (object == nullptr || api.object_to_string == nullptr || api.string_to_utf8 == nullptr) {
+        return {};
+    }
+    MonoObject* string_exception = nullptr;
+    MonoObject* text_object = api.object_to_string(object, &string_exception);
+    if (text_object == nullptr || string_exception != nullptr) {
+        return {};
+    }
+    char* utf8 = api.string_to_utf8(text_object);
+    if (utf8 == nullptr) {
+        return {};
+    }
+    std::string text = utf8;
+    if (api.free != nullptr) {
+        api.free(utf8);
+    }
+    return text;
 }
 
 MonoDomain* AttachMonoDomain(const MonoApi& api) {
@@ -428,7 +651,7 @@ MonoDomain* AttachMonoDomain(const MonoApi& api) {
     return domain;
 }
 
-bool InvokeManagedBridge(const char* method_name, std::int32_t resource_type, std::int32_t requested_value, std::int32_t& returned_value) {
+bool InvokeManagedBridgeOnGameThread(const char* method_name, std::int32_t resource_type, std::int32_t requested_value, std::int32_t& returned_value) {
     const MonoApi api = LoadMonoApi();
     if (!api.IsInvocationReady()) {
         return false;
@@ -476,6 +699,129 @@ bool InvokeManagedBridge(const char* method_name, std::int32_t resource_type, st
     }
     returned_value = *unboxed;
     return true;
+}
+
+struct ManagedBridgeIntCall {
+    const char* method_name = nullptr;
+    std::int32_t resource_type = 0;
+    std::int32_t requested_value = 0;
+    std::int32_t returned_value = 0;
+};
+
+bool InvokeManagedBridgeIntCallback(void* context) {
+    auto* call = static_cast<ManagedBridgeIntCall*>(context);
+    return call != nullptr && InvokeManagedBridgeOnGameThread(
+        call->method_name,
+        call->resource_type,
+        call->requested_value,
+        call->returned_value);
+}
+
+bool InvokeManagedBridge(const char* method_name, std::int32_t resource_type, std::int32_t requested_value, std::int32_t& returned_value) {
+    ManagedBridgeIntCall call{method_name, resource_type, requested_value, 0};
+    if (!DispatchManagedBridgeCall(&InvokeManagedBridgeIntCallback, &call)) {
+        return false;
+    }
+    returned_value = call.returned_value;
+    return true;
+}
+
+bool InvokeManagedBridgeJsonOnGameThread(const char* method_name, std::int32_t resource_type, std::int32_t requested_value, std::string& json) {
+    const MonoApi api = LoadMonoApi();
+    if (!api.IsInvocationReady()) {
+        json = ManagedBridgeDebugErrorJson(method_name, "mono_invocation_api_missing", api);
+        return true;
+    }
+    if (api.string_to_utf8 == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "mono_string_to_utf8_missing", api);
+        return true;
+    }
+
+    MonoDomain* domain = AttachMonoDomain(api);
+    if (domain == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "domain_attach_failed", api);
+        return true;
+    }
+
+    MonoAssembly* assembly = nullptr;
+    const std::vector<std::string> paths = ManagedBridgeCandidatePaths();
+    for (const std::string& path : paths) {
+        assembly = api.domain_assembly_open(domain, path.c_str());
+        if (assembly != nullptr) {
+            break;
+        }
+    }
+    if (assembly == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "assembly_open_failed", api, paths);
+        return true;
+    }
+
+    MonoImage* image = api.assembly_get_image(assembly);
+    if (image == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "assembly_image_failed", api, paths);
+        return true;
+    }
+    MonoClass* klass = api.class_from_name(image, kManagedBridgeNamespace, kManagedBridgeClass);
+    if (klass == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "class_not_found", api, paths);
+        return true;
+    }
+    MonoMethod* method = api.class_get_method_from_name(klass, method_name, 2);
+    if (method == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "method_not_found", api, paths);
+        return true;
+    }
+
+    void* args[2] = {&resource_type, &requested_value};
+    MonoObject* exception = nullptr;
+    MonoObject* result = api.runtime_invoke(method, nullptr, args, &exception);
+    if (exception != nullptr || result == nullptr) {
+        json = ManagedBridgeDebugErrorJson(
+            method_name,
+            exception != nullptr ? "managed_exception" : "managed_null_result",
+            api,
+            paths,
+            MonoObjectToUtf8String(api, exception));
+        return true;
+    }
+
+    char* utf8 = api.string_to_utf8(result);
+    if (utf8 == nullptr) {
+        json = ManagedBridgeDebugErrorJson(method_name, "string_conversion_failed", api, paths);
+        return true;
+    }
+    json = utf8;
+    if (api.free != nullptr) {
+        api.free(utf8);
+    }
+    return !json.empty();
+}
+
+struct ManagedBridgeJsonCall {
+    const char* method_name = nullptr;
+    std::int32_t resource_type = 0;
+    std::int32_t requested_value = 0;
+    std::string json;
+};
+
+bool InvokeManagedBridgeJsonCallback(void* context) {
+    auto* call = static_cast<ManagedBridgeJsonCall*>(context);
+    return call != nullptr && InvokeManagedBridgeJsonOnGameThread(
+        call->method_name,
+        call->resource_type,
+        call->requested_value,
+        call->json);
+}
+
+bool InvokeManagedBridgeJson(const char* method_name, std::int32_t resource_type, std::int32_t requested_value, std::string& json) {
+    ManagedBridgeJsonCall call{method_name, resource_type, requested_value, {}};
+    if (!DispatchManagedBridgeCall(&InvokeManagedBridgeJsonCallback, &call)) {
+        const MonoApi api = LoadMonoApi();
+        json = ManagedBridgeDebugErrorJson(method_name, "game_thread_dispatch_failed", api);
+        return true;
+    }
+    json = std::move(call.json);
+    return !json.empty();
 }
 
 bool ResourceTypeForManagedBridge(std::string_view resource_id, std::int32_t& type) {
@@ -674,6 +1020,23 @@ ResourceReadResult ResourceState::Write(const generated::ResourceDefinition& res
     result.value = verified;
     result.retained = verified == value;
     return result;
+}
+
+std::string ResourceState::DebugProbe(std::string_view resource_id, std::int32_t value, bool write) const {
+    std::int32_t resource_type = -1;
+    if (!resource_id.empty() && !ResourceTypeForManagedBridge(resource_id, resource_type)) {
+        return {};
+    }
+
+    std::string json;
+    if (!InvokeManagedBridgeJson(write ? "DebugWriteResource" : "DebugProbeResource", resource_type, value, json)) {
+        return {};
+    }
+    return json;
+}
+
+void ResourceState::ShutdownManagedBridgeDispatcher() const {
+    ShutdownManagedBridgeDispatcherInternal();
 }
 
 bool ResourceState::HasFeatureCapture(const std::string& feature_name) const {

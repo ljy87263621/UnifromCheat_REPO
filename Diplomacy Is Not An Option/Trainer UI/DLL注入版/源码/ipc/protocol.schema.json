@@ -29,6 +29,8 @@
             "overlay.show",
             "overlay.hide",
             "overlay.toggle",
+            "debug.resource.probe",
+            "debug.resource.writeProbe",
             "logs.tail",
             "shutdown"
           ]
@@ -62,6 +64,7 @@
                     "original_bytes_mismatch",
                     "hook_not_active",
                     "resource_state_unresolved",
+                    "debug_probe_unavailable",
                     "hook_unresolved",
                     "write_rejected",
                     "version_unsupported",

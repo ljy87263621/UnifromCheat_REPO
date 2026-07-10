@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <AssemblyName>DiplomacyTrainerManagedBridge</AssemblyName>
+    <AssemblyName>DiplomacyTrainerManagedBridgeRuntime</AssemblyName>
     <RootNamespace>DiplomacyTrainer.ManagedBridge</RootNamespace>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>

@@ -30,6 +30,7 @@ class RuntimeCaptureHookTests(unittest.TestCase):
         self.assertIn("RestoreHooks();", shutdown)
         self.assertIn("overlay_.Hide();", shutdown)
         self.assertNotIn("RefreshOverlaySnapshot();", shutdown)
+        self.assertIn("resource_state_.ShutdownManagedBridgeDispatcher();", text)
 
     def test_overlay_shutdown_action_unloads_runtime(self) -> None:
         text = RUNTIME.read_text(encoding="utf-8")
@@ -39,6 +40,14 @@ class RuntimeCaptureHookTests(unittest.TestCase):
         self.assertIn("RestoreHooks();", action)
         self.assertIn("overlay_.Hide();", action)
         self.assertIn("ScheduleShutdown();", action)
+
+    def test_debug_resource_probe_ipc_does_not_refresh_overlay(self) -> None:
+        text = RUNTIME.read_text(encoding="utf-8")
+        probe = text[text.index('if (command == "debug.resource.probe")') : text.index('if (command == "shutdown")')]
+        self.assertIn('DebugResourcePayload(line, false)', probe)
+        self.assertIn('DebugResourcePayload(line, true)', probe)
+        self.assertIn("debug_probe_unavailable", probe)
+        self.assertNotIn("RefreshOverlaySnapshot();", probe)
 
 
 if __name__ == "__main__":

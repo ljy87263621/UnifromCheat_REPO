@@ -24,6 +24,8 @@ $coverageRoot = Join-Path $artifactRoot "coverage"
 $manifestRoot = Join-Path $artifactRoot "manifest"
 $managedRoot = Join-Path $artifactRoot "managed"
 $managedBridgeOutput = Join-Path $managedRoot "DiplomacyTrainerManagedBridge"
+$managedBridgeRuntimeName = "DiplomacyTrainerManagedBridgeRuntime.dll"
+$managedBridgeLegacyName = "DiplomacyTrainerManagedBridge.dll"
 $versionTag = if ($ReleaseVersion.StartsWith("v")) { $ReleaseVersion } else { "v$ReleaseVersion" }
 $releaseBaseRoot = Join-Path $artifactRoot "release"
 $releaseRoot = Join-Path $releaseBaseRoot $versionTag
@@ -203,17 +205,19 @@ try {
     if (-not (Test-Path -LiteralPath $injectorSource)) {
         throw "DiplomacyTrainerInjector.exe was not produced by the Release build"
     }
-    $bridgeSource = Join-Path $managedBridgeOutput "DiplomacyTrainerManagedBridge.dll"
+    $bridgeSource = Join-Path $managedBridgeOutput $managedBridgeRuntimeName
     if (-not (Test-Path -LiteralPath $bridgeSource)) {
-        throw "DiplomacyTrainerManagedBridge.dll was not produced by the managed bridge build"
+        throw "$managedBridgeRuntimeName was not produced by the managed bridge build"
     }
 
     $packageDll = Join-Path $packageRoot "DiplomacyTrainer.dll"
     $packageLauncher = Join-Path $packageRoot "DiplomacyTrainer.exe"
-    $packageBridge = Join-Path $packageRoot "DiplomacyTrainerManagedBridge.dll"
+    $packageBridge = Join-Path $packageRoot $managedBridgeRuntimeName
+    $packageBridgeLegacy = Join-Path $packageRoot $managedBridgeLegacyName
     Copy-RequiredFile $dllSource $packageDll
     Copy-RequiredFile $injectorSource $packageLauncher
     Copy-RequiredFile $bridgeSource $packageBridge
+    Copy-RequiredFile $bridgeSource $packageBridgeLegacy
 
     $manifestFiles = @(
         @{ Source = Join-Path $sourceRoot "ipc\feature_manifest.json"; Name = "feature_manifest.json" },
@@ -234,7 +238,7 @@ try {
     $releaseReadme = @"
 # DiplomacyTrainer DLL Release
 
-Start the game first, then double-click `DiplomacyTrainer.exe` from this directory for one-click injection. The launcher auto-selects `DiplomacyTrainer.dll`, loads `DiplomacyTrainerManagedBridge.dll` for authoritative ECS Coin/Soul reads and writes, connects to the runtime pipe, resolves hooks, enables startup capture hooks, and opens the in-game overlay.
+Start the game first, then double-click `DiplomacyTrainer.exe` from this directory for one-click injection. The launcher auto-selects `DiplomacyTrainer.dll`, loads `DiplomacyTrainerManagedBridgeRuntime.dll` for authoritative ECS Coin/Soul reads and writes, connects to the runtime pipe, resolves hooks, enables startup capture hooks, and opens the in-game overlay.
 
 Package version: $versionTag
 
@@ -266,7 +270,8 @@ The DLL runtime exposes `\\.\pipe\DiplomacyTrainerDll.<pid>` after injection. Se
     $artifacts = @(
         (FileArtifact $packageDll "DiplomacyTrainer.dll"),
         (FileArtifact $packageLauncher "DiplomacyTrainer.exe"),
-        (FileArtifact $packageBridge "DiplomacyTrainerManagedBridge.dll"),
+        (FileArtifact $packageBridge $managedBridgeRuntimeName),
+        (FileArtifact $packageBridgeLegacy $managedBridgeLegacyName),
         (FileArtifact (Join-Path $manifestRoot "feature_manifest.json") "feature_manifest.json"),
         (FileArtifact (Join-Path $manifestRoot "protocol.schema.json") "protocol.schema.json"),
         (FileArtifact (Join-Path $manifestRoot "README.md") "README.md")
@@ -310,7 +315,7 @@ The DLL runtime exposes `\\.\pipe\DiplomacyTrainerDll.<pid>` after injection. Se
         notes = @(
             "Release artifacts are copied only under DLL注入版\\构建产物.",
             "Third-party game binaries are not bundled as fixtures.",
-            "DiplomacyTrainerManagedBridge.dll is bundled next to the native DLL for ECS-backed Coin/Soul reads and writes.",
+            "DiplomacyTrainerManagedBridgeRuntime.dll is bundled next to the native DLL for ECS-backed Coin/Soul reads and writes; the legacy bridge filename is also bundled as fallback.",
             "Double-click DiplomacyTrainer.exe from the package root for one-click injection."
         )
     }

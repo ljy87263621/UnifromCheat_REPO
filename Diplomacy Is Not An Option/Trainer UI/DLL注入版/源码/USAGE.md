@@ -7,6 +7,7 @@
 ```text
 DiplomacyTrainer.dll
 DiplomacyTrainer.exe
+DiplomacyTrainerManagedBridgeRuntime.dll
 manifest/
 verification/
 ```
@@ -144,6 +145,8 @@ DLL Runtime 使用 UTF-8 JSON line，一行请求对应一行响应。Envelope �
 | `hook.set` | 启用或关闭 Hook |
 | `resource.read` | 读取资源，响应 payload 包含 `name`、`address`、`source`、`value` |
 | `resource.write` | 写资源，响应 payload 包含 `name`、`address`、`source`、`value`、`retained` |
+| `debug.resource.probe` | 读取 runtime 资源诊断快照，包含 Unity World、managed bridge 和 Coin/Soul 当前字段 |
+| `debug.resource.writeProbe` | 执行一次带诊断 trace 的 Coin/Soul 写入探针 |
 | `shutdown` | 恢复 Hook 并停止 Runtime |
 
 ## 游戏内 Overlay
@@ -176,7 +179,21 @@ Overlay 窗口会获取焦点并接收鼠标输入；窗口样式不再使用点
 {"id":"write-wood","command":"resource.write","payload":{"name":"wood","value":4096}}
 ```
 
-`soul` 和 `coin` 应优先返回 `source:"managed_bridge"`，表示 DLL 已加载 `DiplomacyTrainerManagedBridge.dll` 并通过 Unity.Entities 的 `CurrentSouls` / `CurrentMoney` 单例读写权威值。`source:"mono_static"` 表示只命中 SDK 中的 `Systems.GameStateSystems.GameState.ResourceState` 缓存字段；`captured_address`、`captured_region_scan` 或 `fallback_region_scan` 是降级路径，适合诊断，不应作为最终实机写入成功的依据。`resource.write` 的 `retained:false` 表示写入值仍被游戏状态覆盖，需要继续定位资源提交逻辑。
+`soul` 和 `coin` 应优先返回 `source:"managed_bridge"`，表示 DLL 已加载 `DiplomacyTrainerManagedBridgeRuntime.dll` 并把 Unity.Entities 资源访问派发到游戏主窗口线程执行。`source:"mono_static"` 表示只命中 SDK 中的 `Systems.GameStateSystems.GameState.ResourceState` 缓存字段；`captured_address`、`captured_region_scan` 或 `fallback_region_scan` 是降级路径，适合诊断，不应作为最终实机写入成功的依据。`resource.write` 的 `retained:false` 表示写入值仍被游戏状态覆盖，需要继续定位资源提交逻辑。
+
+资源诊断示例：
+
+```json
+{"id":"probe","command":"debug.resource.probe","payload":{}}
+```
+
+写入探针示例，`name` 使用 `coin` 或 `soul`：
+
+```json
+{"id":"probe-coin","command":"debug.resource.writeProbe","payload":{"name":"coin","value":900}}
+```
+
+如果 `debug.resource.probe` 返回 `nativeStage` 或 `managedStage`，说明诊断入口已工作但 managed bridge 没有完整执行；返回 `payload.ok:true` 且 `worlds[0].hasSandboxCheatsSystem:true` 时，表示资源诊断已进入游戏 ECS 主世界。
 
 瞬间研究示例：
 

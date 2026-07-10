@@ -28,6 +28,18 @@ class ManagedResourceBridgeTests(unittest.TestCase):
         self.assertIn("return WriteMoneyDirect(value);", money)
         self.assertIn("return WriteSoulsDirect(value);", souls)
 
+    def test_runtime_debug_probe_exports_worlds_snapshots_and_write_trace(self) -> None:
+        text = RESOURCE_BRIDGE.read_text(encoding="utf-8")
+        self.assertIn("public static string DebugProbeResource", text)
+        self.assertIn("public static string DebugWriteResource", text)
+        self.assertIn("AppendWorlds(json)", text)
+        self.assertIn("ManagedExceptionJson", text)
+        self.assertIn("top_level_exception", text)
+        self.assertIn('\\"before\\"', text)
+        self.assertIn('\\"after\\"', text)
+        self.assertIn('"trace"', text)
+        self.assertIn("CurrentAmount()", text)
+
 
 if __name__ == "__main__":
     unittest.main()

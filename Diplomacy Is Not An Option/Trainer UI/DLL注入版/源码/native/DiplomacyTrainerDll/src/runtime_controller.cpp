@@ -167,6 +167,7 @@ void RuntimeController::Stop() {
     }
     logger_.Info("runtime_stopped");
     RestoreHooks();
+    resource_state_.ShutdownManagedBridgeDispatcher();
     overlay_.Stop();
     ipc_.Stop();
 }
@@ -247,6 +248,20 @@ std::string RuntimeController::HandleRequest(std::string_view line) {
             return ErrorResponse(id, "resource_state_unresolved", "Resource capture slots are not available yet");
         }
         RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
+    if (command == "debug.resource.probe") {
+        const std::string payload = DebugResourcePayload(line, false);
+        if (payload.empty()) {
+            return ErrorResponse(id, "debug_probe_unavailable", "Managed resource debug probe is not available");
+        }
+        return OkResponse(id, payload);
+    }
+    if (command == "debug.resource.writeProbe") {
+        const std::string payload = DebugResourcePayload(line, true);
+        if (payload.empty()) {
+            return ErrorResponse(id, "debug_probe_unavailable", "Managed resource debug write probe is not available");
+        }
         return OkResponse(id, payload);
     }
     if (command == "shutdown") {
@@ -554,6 +569,17 @@ std::string RuntimeController::ResourceWritePayload(std::string_view line) {
     const std::string name = ExtractJsonString(line, "name");
     const auto value = static_cast<std::int32_t>(ExtractJsonInt(line, "value", 0));
     return WriteResourceValue(name, value);
+}
+
+std::string RuntimeController::DebugResourcePayload(std::string_view line, bool write) {
+    const std::string name = ExtractJsonString(line, "name");
+    const auto value = static_cast<std::int32_t>(ExtractJsonInt(line, "value", 0));
+    const std::string payload = resource_state_.DebugProbe(name, value, write);
+    if (!payload.empty()) {
+        logger_.Info(std::string(write ? "debug_resource_write_probe:" : "debug_resource_probe:")
+            + (name.empty() ? "all" : name));
+    }
+    return payload;
 }
 
 std::string RuntimeController::WriteResourceValue(const std::string& name, std::int32_t value) {

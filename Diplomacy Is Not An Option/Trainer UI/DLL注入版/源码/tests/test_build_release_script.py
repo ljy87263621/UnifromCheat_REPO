@@ -28,6 +28,7 @@ class BuildReleaseScriptTests(unittest.TestCase):
         self.assertIn("DiplomacyTrainer.dll", text)
         self.assertIn("DiplomacyTrainerInjector.exe", text)
         self.assertIn("managed-bridge-build", text)
+        self.assertIn("DiplomacyTrainerManagedBridgeRuntime.dll", text)
         self.assertIn("DiplomacyTrainerManagedBridge.dll", text)
         self.assertIn("feature_manifest.json", text)
         self.assertIn("protocol.schema.json", text)
