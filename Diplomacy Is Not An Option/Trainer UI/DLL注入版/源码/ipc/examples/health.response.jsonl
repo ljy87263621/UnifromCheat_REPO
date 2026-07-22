@@ -1,1 +1,1 @@
-{"id":"health-001","ok":true,"payload":{"runtime":"dll","pid":1234,"version":"0.3.3","packageMode":"minimal_embedded_bridge","bridgeAssembly":"DiplomacyTrainerManagedBridgeRuntimeV5","pipe":"\\\\.\\pipe\\DiplomacyTrainerDll.1234"},"error":null}
+{"id":"health-001","ok":true,"payload":{"runtime":"dll","pid":1234,"version":"0.3.4","packageMode":"minimal_embedded_bridge","bridgeAssembly":"DiplomacyTrainerManagedBridgeRuntimeV5","pipe":"\\\\.\\pipe\\DiplomacyTrainerDll.1234"},"error":null}

@@ -15,13 +15,13 @@
 9. 倍率类扩展功能走 `feature.param.get/set`；资源获取倍率、研究速度倍率和容量倍率通过 managed semantic ECS bridge 应用。
 10. `instant_build`、`instant_train`、`free_build_train` 走 managed native SandboxCheats proxy：启用任一项时临时捕获并切入 `MissionType.Sandbox`，写入原生 `SandboxCheats` flags，再由 proxy 分别修改 ConstructionWorkCollector、UnitTrainingProcess/Progress 和 PriceBase blob。
 11. `sandbox_mode` 保留为 IPC/恢复路径，不再作为 Overlay 独立卡片显示；关闭最后一个 managed sandbox cheat 或 shutdown 时恢复原 mission type / sandboxOverride。
-12. Unit Editor 通过 `unit.current` / `unit.set` 读取和写入当前选中单位字段，Overlay 底部 Unit Editor / 兵种编辑按钮负责打开可调整大小、可滚动的独立编辑窗口；0.3.3 起窗口标题、字段名和状态摘要跟随主 GUI 语言切换，字体和行距随副窗口尺寸自适应。
+12. Unit Editor 通过 `unit.current` / `unit.set` 读取和写入当前选中单位字段，Overlay 底部 Unit Editor / 兵种编辑按钮负责打开可调整大小、可滚动的独立编辑窗口；0.3.4 起窗口标题、字段名和状态摘要跟随主 GUI 语言切换，字体和行距随副窗口尺寸自适应。
 13. 退出修改器时走 `shutdown`，恢复 Hook 原始字节、managed sandbox mode、价格/容量/research speed 备份状态、停止 IPC、恢复 WndProc，再卸载 DLL。
 
 当前验证包：
 
 ```text
-D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\构建产物\release\v0.3.3
+D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\构建产物\release\v0.3.4
 ```
 
 ## 关键不变量

@@ -316,14 +316,14 @@ Overlay 的 Unit Editor 窗口基于当前游戏选择读取单位字段；没�
 发布包按版本号分离，默认路径为：
 
 ```text
-..\构建产物\release\v0.3.3\
-..\构建产物\release\DiplomacyTrainerDll-v0.3.3.zip
+..\构建产物\release\v0.3.4\
+..\构建产物\release\DiplomacyTrainerDll-v0.3.4.zip
 ```
 
-构建时可用 `.\scripts\build-release.ps1 -ReleaseVersion 0.3.3` 生成新的版本目录。脚本默认串行构建 native 目标；如需提高并行度：
+构建时可用 `.\scripts\build-release.ps1 -ReleaseVersion 0.3.4` 生成新的版本目录。脚本默认串行构建 native 目标；如需提高并行度：
 
 ```powershell
-.\scripts\build-release.ps1 -ReleaseVersion 0.3.3 -BuildParallelism 2
+.\scripts\build-release.ps1 -ReleaseVersion 0.3.4 -BuildParallelism 2
 ```
 
 用户发布包只包含：

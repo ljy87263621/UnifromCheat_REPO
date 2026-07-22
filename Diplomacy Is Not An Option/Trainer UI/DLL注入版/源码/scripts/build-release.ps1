@@ -3,7 +3,7 @@ param(
     [string]$BuildRoot = "",
     [string]$LogRoot = "",
     [string]$GameManagedDir = "D:\Apps\Steam\steamapps\common\Diplomacy is Not an Option\Diplomacy is Not an Option_Data\Managed",
-    [string]$ReleaseVersion = "0.3.3",
+    [string]$ReleaseVersion = "0.3.4",
     [string]$PythonPath = "python",
     [int]$BuildParallelism = 1,
     [switch]$SkipTests,

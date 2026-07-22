@@ -10,7 +10,7 @@ inline constexpr const wchar_t* kProcessName = L"Diplomacy is Not an Option.exe"
 inline constexpr const char* kProcessNameUtf8 = "Diplomacy is Not an Option.exe";
 inline constexpr const char* kModuleName = "lib_burst_generated.dll";
 inline constexpr const wchar_t* kPipePrefix = L"\\\\.\\pipe\\DiplomacyTrainerDll.";
-inline constexpr const char* kRuntimeVersion = "0.3.3";
+inline constexpr const char* kRuntimeVersion = "0.3.4";
 
 enum class FeatureKind {
     Capture,

@@ -649,7 +649,7 @@ inline constexpr const wchar_t* kProcessName = {_cpp_wstring(manifest['process']
 inline constexpr const char* kProcessNameUtf8 = {_cpp_string(manifest['process']['name'])};
 inline constexpr const char* kModuleName = {_cpp_string(manifest['process']['module'])};
 inline constexpr const wchar_t* kPipePrefix = L"\\\\\\\\.\\\\pipe\\\\DiplomacyTrainerDll.";
-inline constexpr const char* kRuntimeVersion = "0.3.3";
+inline constexpr const char* kRuntimeVersion = "0.3.4";
 
 enum class FeatureKind {{
     Capture,

@@ -24,7 +24,7 @@ class BuildReleaseScriptTests(unittest.TestCase):
     def test_script_builds_release_package_and_reports(self) -> None:
         text = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("CMAKE_BUILD_TYPE=Release", text)
-        self.assertIn('[string]$ReleaseVersion = "0.3.3"', text)
+        self.assertIn('[string]$ReleaseVersion = "0.3.4"', text)
         self.assertIn("$ReleaseVersion", text)
         self.assertIn("$versionTag", text)
         self.assertIn("DiplomacyTrainerDll-$versionTag.zip", text)

@@ -55,7 +55,7 @@ tests/
 - `ResourceState` 对 `soul`/`coin` 优先使用嵌入在 `DiplomacyTrainer.dll` 内的 `DiplomacyTrainerManagedBridgeRuntimeV5.dll`，运行时按 sha256 展开到 `%LOCALAPPDATA%\DiplomacyTrainer\runtime\<sha>\`，再通过 Unity.Entities 的 `CurrentSouls` / `CurrentMoney` 单例读写权威值。V5 assembly identity 用于同一游戏进程内热重注入时避开 Mono 已缓存旧 bridge 的问题；Release 用户包不再复制 V4/V3/V2/legacy bridge 别名。Mono `Systems.GameStateSystems.GameState.ResourceState` 静态字段、capture slot 和内存扫描只作为降级诊断路径。`resource.read/write` 响应会返回 `source`；`resource.write` 还会返回 `retained`，用于确认写入是否被游戏状态覆盖。`resource.batchWrite` 在一次 IPC/Overlay 动作中批量调用同一写入路径，并逐项返回成功、失败和 retained 状态。
 - Standalone GUI 已新增 `dll-ipc` backend，可通过 `--backend dll-ipc` 连接已注入 DLL Runtime；Features 页继续承载资源和科技子模块。
 - IPC 第一版使用 `\\.\pipe\DiplomacyTrainerDll.<pid>`，消息为 UTF-8 JSON line。
-- Phase 10 内置 F10 交互式 Overlay；Native GDI 绘制参考 `通用项目/Trainer UI/Injected GUI Framework/源码` 的分区、状态灯和深色主题结构，但不引入 Unity/C# 运行依赖。Overlay 移除了点击穿透样式，使用双缓冲绘制，游戏最小化时会同步隐藏；0.3.2 起主面板标题区可拖动，最大缩放提升到 300%；0.3.3 起 Unit Editor 使用更宽松的可调整大小窗口，支持中文字段/状态文案，字体和行距随副窗口尺寸自适应，并支持滚轮/PageUp/PageDown/Home/End 查看全部字段。人物编辑器现为赞助高级功能：未解锁时入口显示锁定状态并打开赞助解锁窗口，复制 `HA-` 机器码后可输入通用赞助卡或本游戏赞助卡。通用卡继续复用 Hero Academy Trainer 的离线 ECDSA 兼容格式，保存到 `%LOCALAPPDATA%\HeroAcademyTrainer\activation.key`；本游戏卡使用独立公钥和 `DiplomacyTrainerDll` 产品码，保存到 `%LOCALAPPDATA%\DiplomacyTrainer\sponsor-game.key`。两者均不包含私钥、不联网，`sponsor.status` 会以 `issuer` 返回 `master` 或 `game`。倍率类扩展以 slider/input 卡片显示并走 managed semantic ECS bridge 应用。`instant_build`、`instant_train`、`free_build_train` 走 managed native SandboxCheats proxy：启用任一项时临时捕获并切入 `MissionType.Sandbox`，写入原生 `SandboxCheats` flags，再由 proxy 层应用建设、训练和价格相关 ECS 效果；关闭最后一个相关开关或 shutdown 时恢复原 mission type / sandboxOverride。`sandbox_mode` 仅保留为 IPC 诊断/恢复路径，不再作为 Overlay 独立卡片显示。主体分离为 Resource Editor、Multipliers、Experimental Hooks 和 Log 四段，底部提供带赞助门控的 Unit Editor / 兵种编辑入口；鼠标滚轮只滚动内容，右下角拖拽把手用于缩放窗口。
+- Phase 10 内置 F10 交互式 Overlay；Native GDI 绘制参考 `通用项目/Trainer UI/Injected GUI Framework/源码` 的分区、状态灯和深色主题结构，但不引入 Unity/C# 运行依赖。Overlay 移除了点击穿透样式，使用双缓冲绘制，游戏最小化时会同步隐藏；0.3.2 起主面板标题区可拖动，最大缩放提升到 300%；0.3.4 起 Unit Editor 使用更宽松的可调整大小窗口，支持中文字段/状态文案，字体和行距随副窗口尺寸自适应，并支持滚轮/PageUp/PageDown/Home/End 查看全部字段。人物编辑器现为赞助高级功能：未解锁时入口显示锁定状态并打开赞助解锁窗口，复制 `HA-` 机器码后可输入通用赞助卡或本游戏赞助卡。通用卡继续复用 Hero Academy Trainer 的离线 ECDSA 兼容格式，保存到 `%LOCALAPPDATA%\HeroAcademyTrainer\activation.key`；本游戏卡使用独立公钥和 `DiplomacyTrainerDll` 产品码，保存到 `%LOCALAPPDATA%\DiplomacyTrainer\sponsor-game.key`。两者均不包含私钥、不联网，`sponsor.status` 会以 `issuer` 返回 `master` 或 `game`。倍率类扩展以 slider/input 卡片显示并走 managed semantic ECS bridge 应用。`instant_build`、`instant_train`、`free_build_train` 走 managed native SandboxCheats proxy：启用任一项时临时捕获并切入 `MissionType.Sandbox`，写入原生 `SandboxCheats` flags，再由 proxy 层应用建设、训练和价格相关 ECS 效果；关闭最后一个相关开关或 shutdown 时恢复原 mission type / sandboxOverride。`sandbox_mode` 仅保留为 IPC 诊断/恢复路径，不再作为 Overlay 独立卡片显示。主体分离为 Resource Editor、Multipliers、Experimental Hooks 和 Log 四段，底部提供带赞助门控的 Unit Editor / 兵种编辑入口；鼠标滚轮只滚动内容，右下角拖拽把手用于缩放窗口。
 - DNO 仓库仅保留双公钥离线验证端，不包含授权签发器或私钥；通用卡和游戏卡统一由独立 Unified Keygen 签发。
 
 当前 DLL Runtime 已支持：
@@ -147,17 +147,17 @@ DLL 注入版发布包只处理本目录和同级 `构建产物`，不修改 Sta
 .\scripts\build-release.ps1
 ```
 
-可用 `-ReleaseVersion 0.3.3` 指定发布版本；默认使用当前增量版本。脚本默认串行构建 native 目标，避免 MinGW Makefiles 在本机并行启动 CMake helper 时出现 `Access denied`；如需调整可传 `-BuildParallelism 2` 或更高值。
+可用 `-ReleaseVersion 0.3.4` 指定发布版本；默认使用当前增量版本。脚本默认串行构建 native 目标，避免 MinGW Makefiles 在本机并行启动 CMake helper 时出现 `Access denied`；如需调整可传 `-BuildParallelism 2` 或更高值。
 
 默认输出：
 
 ```text
 ..\构建产物\
-  release\v0.3.3\
+  release\v0.3.4\
     DiplomacyTrainer.dll
     DiplomacyTrainer.exe
-  release\DiplomacyTrainerDll-v0.3.3.zip
-  dev\v0.3.3\
+  release\DiplomacyTrainerDll-v0.3.4.zip
+  dev\v0.3.4\
     manifest\
     verification\
     README_RELEASE.md
