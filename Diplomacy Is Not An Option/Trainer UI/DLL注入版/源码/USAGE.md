@@ -7,10 +7,9 @@
 ```text
 DiplomacyTrainer.dll
 DiplomacyTrainer.exe
-DiplomacyTrainerManagedBridgeRuntime.dll
-manifest/
-verification/
 ```
+
+`DiplomacyTrainerManagedBridgeRuntimeV5.dll` 已嵌入 `DiplomacyTrainer.dll`，运行时会展开到 `%LOCALAPPDATA%\DiplomacyTrainer\runtime\<sha>\` 供 Mono 加载。Manifest、schema、验证记录和 release notes 不再放入用户运行目录，保存在构建产物的 `dev/<version>`、`manifest`、`reports`、`coverage` 和 `logs` 目录。
 
 目标游戏进程名必须是：
 
@@ -142,9 +141,24 @@ DLL Runtime 使用 UTF-8 JSON line，一行请求对应一行响应。Envelope �
 | `overlay.show` | 显示交互式 Overlay |
 | `overlay.hide` | 隐藏交互式 Overlay |
 | `overlay.toggle` | 切换交互式 Overlay 显示状态 |
+| `hotkey.list` | 查询当前热键定义、绑定和 settings 路径 |
+| `hotkey.set` | 修改可编辑热键绑定，例如 `Ctrl+Alt+F9` |
+| `hotkey.clear` | 清空某个热键绑定 |
+| `hotkey.trigger` | 按 action id 触发热键动作，用于 IPC/测试 |
 | `hook.set` | 启用或关闭 Hook |
+| `feature.param.get` | 查询倍率/数值类功能参数，包含范围、单位、状态、`applied` 和 `reason` |
+| `feature.param.set` | 设置倍率/数值类功能参数；资源获取、研究速度和容量倍率通过 managed semantic ECS bridge 应用 |
+| `feature.verify` | 只读查询扩展功能的 SDK 线索、状态、参数和下一步 CE/Burst 验证点 |
+| `feature.state` | 查询 managed native SandboxCheats proxy 实验功能状态；当前支持 `instant_build`、`instant_train`、`free_build_train`，`sandbox_mode` 仅保留 IPC/恢复路径 |
+| `feature.set` | 切换 managed native SandboxCheats proxy 实验功能；启用期间临时切入 Sandbox mission type 并在关闭/退出时恢复 |
+| `feature.tick` | 周期性应用 managed semantic ECS 功能和倍率补偿 |
+| `sponsor.status` | 查询本机 `HA-` 机器码、赞助状态与到期信息 |
+| `sponsor.activate` | 使用 `payload.activationKey` 离线验签并保存有效赞助码 |
+| `unit.current` | 查询当前选中单位可编辑字段，供已赞助解锁的 Overlay Unit Editor 使用 |
+| `unit.set` | 写入当前选中单位的指定字段；未赞助时返回 `sponsor_required` |
 | `resource.read` | 读取资源，响应 payload 包含 `name`、`address`、`source`、`value` |
-| `resource.write` | 写资源，响应 payload 包含 `name`、`address`、`source`、`value`、`retained` |
+| `resource.write` | 写资源；必须提供 `payload.name` 和 numeric `payload.value`，响应 payload 包含 `name`、`address`、`source`、`value`、`retained` |
+| `resource.batchWrite` | 批量写资源；必须提供 `payload.resources` 对象，先校验所有资源名和值，再逐项返回结果 |
 | `debug.resource.probe` | 读取 runtime 资源诊断快照，包含 Unity World、managed bridge 和 Coin/Soul 当前字段 |
 | `debug.resource.writeProbe` | 执行一次带诊断 trace 的 Coin/Soul 写入探针 |
 | `shutdown` | 恢复 Hook 并停止 Runtime |
@@ -157,9 +171,11 @@ Phase 10 起 DLL Runtime 会启动一个交互式 Win32 Overlay 面板。正常�
 F10
 ```
 
-Overlay 使用 Native Win32 GDI 绘制，视觉结构参考工作目录中的 `通用项目/Trainer UI/Injected GUI Framework/源码`：深色半透明面板、标题区、状态胶囊、分区、输入框和状态灯。当前顶部状态栏显示 PID、Pipe、模块加载状态、签名解析数量和资源状态；主体提供 Resources 数值输入/Apply、Features 区的 `research_instant` 开关、右侧 Log 框，以及顶部 `LANG` 中英双语切换。旧 Runtime / AutoHook 分区已移除。
+默认热键是 `overlay.toggle = F10`。可编辑热键会保存到 `%LOCALAPPDATA%\DiplomacyTrainer\settings.json`，Overlay 顶部会显示当前绑定；绑定冲突返回 `hotkey_conflict`，不支持的键返回 `hotkey_unsupported`。第一版不把任意资源写入绑定为快捷键，资源写入仍通过 Overlay 按钮或 IPC 命令执行。
 
-Overlay 窗口会获取焦点并接收鼠标输入；窗口样式不再使用点击穿透。游戏窗口最小化时 Overlay 会同步隐藏。绘制路径使用双缓冲和较低刷新频率，避免持续闪烁。
+Overlay 使用 Native Win32 GDI 绘制，视觉结构参考工作目录中的 `通用项目/Trainer UI/Injected GUI Framework/源码`：深色半透明面板、标题区、状态胶囊、分区、输入框和状态灯。当前顶部状态栏显示 PID、模块加载状态、签名解析数量和资源状态；主体是可滚动瀑布流，依次包含 Resource Editor、Multipliers、Experimental Hooks 和 Log 分区。Resource Editor 承载资源数值输入、单项 Apply 和 Apply all：单项 Apply 或输入框回车发送 `resource.write`；Apply all 会把当前 ready 资源的输入值作为一次 `resource.batchWrite` 提交。Multipliers 使用参数卡显示 `resource_gain_multiplier`、`research_speed_multiplier`、`resource_capacity_multiplier`，参数通过 managed semantic ECS bridge 应用。Experimental Hooks 保留 `research_instant` 开关；`instant_build`、`instant_train`、`free_build_train` 是 managed native SandboxCheats proxy 实验 toggle，会在启用期间临时切入 Sandbox mission type，并在最后一个相关开关关闭或 shutdown 时恢复原 mission type / sandboxOverride。`sandbox_mode` 不再显示为独立 Overlay toggle，只保留 IPC 诊断/恢复路径。各分区标题右侧的 Show/Hide 可折叠细节；滚轮只滚动内容，缩放改为拖动右下角把手，标题区可拖动主窗口。Log 会压缩重复的参数拒绝日志，避免遮挡主要操作区；顶部 `LANG` 支持中英双语切换。底部 Unit Editor / 兵种编辑按钮是赞助高级功能：未解锁时会打开离线赞助解锁窗口，可复制 `HA-` 机器码并输入 Hero Academy Trainer 兼容赞助码；验签成功后人物编辑器自动打开。授权文件保存于 `%LOCALAPPDATA%\HeroAcademyTrainer\activation.key`，DLL 不包含私钥，也不依赖网络。旧 Runtime / AutoHook 分区已移除。
+
+Overlay 窗口会获取焦点并接收鼠标输入；窗口样式不再使用点击穿透。游戏窗口最小化时 Overlay 会同步隐藏。绘制路径使用双缓冲和较低刷新频率，避免持续闪烁。键盘 `PageUp` / `PageDown` / `Home` / `End` 可辅助滚动主面板和 Unit Editor 内容。
 
 也可以通过 IPC 控制：
 
@@ -171,7 +187,85 @@ Overlay 窗口会获取焦点并接收鼠标输入；窗口样式不再使用点
 {"id":"overlay-hide","command":"overlay.hide","payload":{}}
 ```
 
+热键 IPC 示例：
+
+```json
+{"id":"hotkeys","command":"hotkey.list","payload":{}}
+```
+
+```json
+{"id":"hotkey-set","command":"hotkey.set","payload":{"id":"overlay.show","binding":"Ctrl+Alt+F9"}}
+```
+
+```json
+{"id":"hotkey-trigger","command":"hotkey.trigger","payload":{"id":"overlay.toggle"}}
+```
+
 如果游戏处于独占全屏模式，Win32 顶层窗口 Overlay 可能不可见；优先使用窗口化或无边框窗口模式测试。
+
+参数示例：
+
+```json
+{"id":"param-all","command":"feature.param.get","payload":{}}
+```
+
+```json
+{"id":"resource-mult","command":"feature.param.set","payload":{"id":"resource_gain_multiplier","multiplier":5}}
+```
+
+```json
+{"id":"research-mult","command":"feature.param.set","payload":{"id":"research_speed_multiplier","value":2}}
+```
+
+当前 `resource_gain_multiplier`、`research_speed_multiplier`、`resource_capacity_multiplier` 均为 `runtime-ready`。设置成功会更新 DLL Runtime 状态并调用托管桥：资源倍率在 `feature.tick` 中补偿正向资源增量，研究倍率写入 `ResearchSpeed`，容量倍率替换并可恢复 `StorageBase` blob。
+
+managed native SandboxCheats proxy 实验功能示例：
+
+```json
+{"id":"feature-state","command":"feature.state","payload":{"id":"instant_build"}}
+```
+
+```json
+{"id":"instant-build-on","command":"feature.set","payload":{"id":"instant_build","enabled":true}}
+```
+
+`instant_build` 写入原生 `SandboxCheats.immediateConstruction` flag，并通过 proxy 完成 `ConstructionWorkCollector`；`instant_train` 写 `SandboxCheats.immediateTrain`，并通过 proxy 清零 `UnitTrainingProcess.TimeToTrainingEnd`、补 `Progress`；`free_build_train` 写 `SandboxCheats.freeConstructionAndTrain`，并通过 proxy 备份 `PriceBase` blob 后替换为零成本 blob。三者启用时会捕获原 `missionConfiguration.type` / `sandboxOverride` 并临时切入 Sandbox；关闭最后一个相关开关或 shutdown 时恢复。`sandbox_mode` 仍可通过 IPC 调用用于诊断或恢复旧状态，但不再显示为独立 Overlay toggle。
+
+Unit Editor 示例：
+
+先查询或激活赞助状态：
+
+```json
+{"id":"sponsor-status","command":"sponsor.status","payload":{}}
+```
+
+```json
+{"id":"sponsor-activate","command":"sponsor.activate","payload":{"activationKey":"<sponsor-key>"}}
+```
+
+人物编辑器是当前唯一赞助高级功能；未解锁调用 `unit.current` 或 `unit.set` 会返回 `sponsor_required`。赞助验证支持两类离线 ECDSA P-256 卡：通用卡沿用 Hero Academy Trainer 兼容的 `HeroAcademyTrainer` 产品码和 `%LOCALAPPDATA%\HeroAcademyTrainer\activation.key`，已有有效授权可复用；本游戏卡使用独立 `DiplomacyTrainerDll` 产品码、公钥和 `%LOCALAPPDATA%\DiplomacyTrainer\sponsor-game.key`。两份卡可同时保存，通用卡优先；响应中的 `issuer` 为 `master` 或 `game`。任一卡都必须匹配当前 `HA-` 机器码并通过有效期校验。
+
+DNO 只负责上述双公钥验证与本地状态保存，不提供签发命令。所有授权签发统一在独立 Unified Keygen 中完成，DNO 源码和 Release 均不得包含签发器、私钥或实际授权码。
+
+```json
+{"id":"unit-current","command":"unit.current","payload":{}}
+```
+
+```json
+{"id":"unit-health","command":"unit.set","payload":{"fieldId":1,"value":250}}
+```
+
+Overlay 的 Unit Editor 窗口基于当前游戏选择读取单位字段；没有选中可编辑单位时返回 `available:false` 和原因。可编辑字段包括当前生命、最大生命、伤害、攻击间隔/攻速、最小/最大射程、索敌范围、移动速度、转向速度和加速度。窗口可由系统边框调整大小，中文字段名和状态摘要跟随主 GUI 语言切换，字体、行距和列宽会按副窗口大小自适应，滚轮或 `PageUp` / `PageDown` / `Home` / `End` 可查看全部字段。
+
+扩展功能只读验证示例：
+
+```json
+{"id":"verify-resource","command":"feature.verify","payload":{"id":"resource_gain_multiplier"}}
+```
+
+```json
+{"id":"verify-build","command":"feature.verify","payload":{"id":"instant_build"}}
+```
 
 写入类示例：
 
@@ -179,7 +273,17 @@ Overlay 窗口会获取焦点并接收鼠标输入；窗口样式不再使用点
 {"id":"write-wood","command":"resource.write","payload":{"name":"wood","value":4096}}
 ```
 
-`soul` 和 `coin` 应优先返回 `source:"managed_bridge"`，表示 DLL 已加载 `DiplomacyTrainerManagedBridgeRuntime.dll` 并把 Unity.Entities 资源访问派发到游戏主窗口线程执行。`source:"mono_static"` 表示只命中 SDK 中的 `Systems.GameStateSystems.GameState.ResourceState` 缓存字段；`captured_address`、`captured_region_scan` 或 `fallback_region_scan` 是降级路径，适合诊断，不应作为最终实机写入成功的依据。`resource.write` 的 `retained:false` 表示写入值仍被游戏状态覆盖，需要继续定位资源提交逻辑。
+`resource.write` 缺少 `payload.name`、缺少 numeric `payload.value` 或数值超出 `int32` 范围时会拒绝执行，不会默认写入 0。
+
+批量写入示例：
+
+```json
+{"id":"batch-resources","command":"resource.batchWrite","payload":{"resources":{"food":1000,"wood":1000,"stone":1000,"iron":1000,"soul":120,"coin":9000}}}
+```
+
+`resource.batchWrite` 接收 `payload.resources` 对象后，会先校验所有资源名、重复项和 `int32` 整数范围。请求格式合法后，每个资源仍走 `resource.write` 的同一底层路径；响应 payload 包含 `requested`、`applied`、`failed`、`complete`、`partial` 和逐项 `results`。如果某项资源尚未捕获或 managed bridge 不可用，该项会返回 `ok:false` / `resource_state_unresolved`，已成功项会保留自己的 `source` 与 `retained`。
+
+`soul` 和 `coin` 应优先返回 `source:"managed_bridge"`，表示 DLL 已从自身嵌入载荷展开并加载 `DiplomacyTrainerManagedBridgeRuntimeV5.dll`，再把 Unity.Entities 资源访问派发到游戏主窗口线程执行。若同一游戏进程曾加载旧程序集，先 `shutdown` 再重新注入 V5 包；必要时重启游戏，避免 Mono 继续命中旧 assembly 缓存。`source:"mono_static"` 表示只命中 SDK 中的 `Systems.GameStateSystems.GameState.ResourceState` 缓存字段；`captured_address`、`captured_region_scan` 或 `fallback_region_scan` 是降级路径，适合诊断，不应作为最终实机写入成功的依据。`resource.write` 的 `retained:false` 表示写入仍被权威状态覆盖，需要继续定位资源提交逻辑。
 
 资源诊断示例：
 
@@ -212,18 +316,21 @@ Overlay 窗口会获取焦点并接收鼠标输入；窗口样式不再使用点
 发布包按版本号分离，默认路径为：
 
 ```text
-..\构建产物\release\v0.1.0\
-..\构建产物\release\DiplomacyTrainerDll-v0.1.0.zip
+..\构建产物\release\v0.3.3\
+..\构建产物\release\DiplomacyTrainerDll-v0.3.3.zip
 ```
 
-构建时可用 `.\scripts\build-release.ps1 -ReleaseVersion 0.1.1` 生成新的并行版本目录。
+构建时可用 `.\scripts\build-release.ps1 -ReleaseVersion 0.3.3` 生成新的版本目录。脚本默认串行构建 native 目标；如需提高并行度：
 
-发布包会附带：
+```powershell
+.\scripts\build-release.ps1 -ReleaseVersion 0.3.3 -BuildParallelism 2
+```
+
+用户发布包只包含：
 
 ```text
-verification/release-verification.json
-verification/release-verification.md
-verification/verification_matrix.md
+DiplomacyTrainer.exe
+DiplomacyTrainer.dll
 ```
 
 源码侧完整报告位于：
@@ -238,7 +345,7 @@ verification/verification_matrix.md
 
 - Phase 5 前禁止对真实游戏进程写 Hook。
 - Phase 7 前禁止写资源。
-- DLL 注入成功后只自动启用资源捕获 Hook；`resource.write` 和 `research_instant` 仍由用户通过 Overlay、IPC 或验证脚本显式触发。
-- 如果同一游戏进程里残留旧路径的 `DiplomacyTrainer.dll`，应重启游戏后再测试新版 DLL；残留 runtime 可能占用 pipe 或继续返回旧的资源定位结果。发布包中的 `DiplomacyTrainerManagedBridge.dll` 必须和 `DiplomacyTrainer.dll` 放在同一目录，否则 `soul`/`coin` 会回落到 `mono_static`/扫描诊断路径。
+- DLL 注入成功后自动启用资源捕获 Hook；`resource.write` 和 `research_instant` 可通过 Overlay、IPC 或验证脚本触发。
+- 如果同一游戏进程里残留旧路径的 `DiplomacyTrainer.dll`，应先执行 `shutdown restore=true`；仍异常时重启游戏后再测试新版 DLL。V5 managed bridge 嵌入在主 DLL 中，不需要把外置 `DiplomacyTrainerManagedBridge*.dll` 放到用户包目录；`definition` / `status` 的 bridge 字段会显示 assembly、sha256、缓存路径和 package mode。
 - 第三方游戏 DLL fixture 不进入仓库，也不进入发布包。
 - 单次测试失败后，优先执行 `shutdown restore=true`，再重新进入游戏或重新注入。

@@ -1,0 +1,119 @@
+{
+  "phase": "managed_sandbox_v2_readonly_live",
+  "timestamp": "2026-07-10T21:45:37+08:00",
+  "pid": 37820,
+  "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.37820",
+  "packageRoot": "D:\\Documents\\Trainer\\Diplomacy Is Not An Option\\Trainer UI\\DLL注入版\\构建产物\\release\\v0.2.9",
+  "readOnly": true,
+  "writeCommandsSent": false,
+  "shutdownBeforeInject": {
+    "attempted": true,
+    "result": "pipe_timeout",
+    "note": "Existing runtime pipe was not connectable before v0.2.9 injection."
+  },
+  "injection": {
+    "ok": true,
+    "healthOk": true,
+    "shutdownOk": false
+  },
+  "commands": {
+    "status": {
+      "ok": true,
+      "loaded": true,
+      "resourceStateReady": true,
+      "managedFeatures": {
+        "instant_build": false,
+        "instant_train": false,
+        "free_build_train": false
+      },
+      "featureParams": {
+        "resource_gain_multiplier": {
+          "value": 1,
+          "status": "needs-signature",
+          "applied": false,
+          "reason": "signature_required"
+        },
+        "research_speed_multiplier": {
+          "value": 1,
+          "status": "needs-signature",
+          "applied": false,
+          "reason": "signature_required"
+        },
+        "resource_capacity_multiplier": {
+          "value": 1,
+          "status": "needs-signature",
+          "applied": false,
+          "reason": "signature_required"
+        }
+      }
+    },
+    "feature.state": {
+      "instant_build": {
+        "ok": true,
+        "source": "managed_bridge_sandbox_cheats",
+        "available": false,
+        "enabled": false,
+        "applied": false,
+        "reason": "sandbox_only",
+        "missionType": "Campaign",
+        "hasSandboxOverride": false
+      },
+      "instant_train": {
+        "ok": true,
+        "source": "managed_bridge_sandbox_cheats",
+        "available": false,
+        "enabled": false,
+        "applied": false,
+        "reason": "sandbox_only",
+        "missionType": "Campaign",
+        "hasSandboxOverride": false
+      },
+      "free_build_train": {
+        "ok": true,
+        "source": "managed_bridge_sandbox_cheats",
+        "available": false,
+        "enabled": false,
+        "applied": false,
+        "reason": "sandbox_only",
+        "missionType": "Campaign",
+        "hasSandboxOverride": false
+      }
+    },
+    "resource.read": {
+      "coin": {
+        "ok": true,
+        "source": "managed_bridge",
+        "value": 5000
+      },
+      "soul": {
+        "ok": true,
+        "source": "managed_bridge",
+        "value": 1200
+      }
+    },
+    "debug.resource.probe": {
+      "ok": true,
+      "money": {
+        "available": true,
+        "containerValue": 5000,
+        "currentAmount": 5000
+      },
+      "souls": {
+        "available": true,
+        "containerValue": 1198,
+        "currentAmount": 1198
+      }
+    },
+    "overlay.status": {
+      "ok": true,
+      "running": true,
+      "visible": true,
+      "mode": "interactive",
+      "snapshotContains": [
+        "Params: resource_gain_multiplier=1 research_speed_multiplier=1 resource_capacity_multiplier=1",
+        "ManagedFeatures: instant_build=off instant_train=off free_build_train=off"
+      ]
+    }
+  },
+  "note": "v0.2.9 V2 managed bridge no longer returns managed_feature_unavailable for managed sandbox feature state. Current live map is Campaign, so feature toggles remain unavailable with sandbox_only. No feature.set, hook.set, resource.write, or resource.batchWrite command was sent."
+}

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <iterator>
 #include <limits>
@@ -11,6 +12,7 @@
 
 #include <windows.h>
 
+#include "diplomacy/embedded_bridge.h"
 #include "diplomacy/json_util.h"
 
 namespace diplomacy {
@@ -32,6 +34,10 @@ constexpr const char* kSourceCapturedAddress = "captured_address";
 constexpr const char* kSourceCapturedRegionScan = "captured_region_scan";
 constexpr const char* kSourceFallbackRegionScan = "fallback_region_scan";
 constexpr const char* kManagedBridgeDllNames[] = {
+    "DiplomacyTrainerManagedBridgeRuntimeV5.dll",
+    "DiplomacyTrainerManagedBridgeRuntimeV4.dll",
+    "DiplomacyTrainerManagedBridgeRuntimeV3.dll",
+    "DiplomacyTrainerManagedBridgeRuntimeV2.dll",
     "DiplomacyTrainerManagedBridgeRuntime.dll",
     "DiplomacyTrainerManagedBridge.dll",
 };
@@ -39,6 +45,7 @@ constexpr const char* kManagedBridgeNamespace = "DiplomacyTrainer.ManagedBridge"
 constexpr const char* kManagedBridgeClass = "ResourceBridge";
 constexpr std::int32_t kManagedBridgeError = std::numeric_limits<std::int32_t>::min();
 constexpr UINT kManagedBridgeInvokeMessage = WM_APP + 0x310;
+constexpr double kManagedBridgeValueScale = 1000.0;
 
 using MonoDomain = void;
 using MonoThread = void;
@@ -238,6 +245,7 @@ bool DispatchManagedBridgeCall(ManagedBridgeDispatchCallback callback, void* con
         5000,
         &message_result);
     if (sent == 0) {
+        delete request;
         return false;
     }
 
@@ -566,6 +574,9 @@ std::string ProcessDirectory() {
 
 std::vector<std::string> ManagedBridgeCandidatePaths() {
     std::vector<std::string> paths;
+    if (const std::string embedded = EnsureEmbeddedManagedBridgeRuntime(); !embedded.empty()) {
+        paths.push_back(embedded);
+    }
     for (const char* name : kManagedBridgeDllNames) {
         if (const std::string module_dir = ModuleDirectory(); !module_dir.empty()) {
             paths.push_back(module_dir + "\\" + name);
@@ -836,6 +847,52 @@ bool ResourceTypeForManagedBridge(std::string_view resource_id, std::int32_t& ty
     return false;
 }
 
+bool ManagedFeatureIdForBridge(std::string_view feature_id, std::int32_t& type) {
+    if (feature_id == "instant_build") {
+        type = 1;
+        return true;
+    }
+    if (feature_id == "instant_train") {
+        type = 2;
+        return true;
+    }
+    if (feature_id == "free_build_train") {
+        type = 3;
+        return true;
+    }
+    if (feature_id == "sandbox_mode") {
+        type = 4;
+        return true;
+    }
+    return false;
+}
+
+bool ManagedParamIdForBridge(std::string_view param_id, std::int32_t& type) {
+    if (param_id == "resource_gain_multiplier") {
+        type = 1;
+        return true;
+    }
+    if (param_id == "research_speed_multiplier") {
+        type = 2;
+        return true;
+    }
+    if (param_id == "resource_capacity_multiplier") {
+        type = 3;
+        return true;
+    }
+    return false;
+}
+
+std::int32_t ScaleManagedBridgeValue(double value) {
+    if (value < static_cast<double>(std::numeric_limits<std::int32_t>::min()) / kManagedBridgeValueScale) {
+        return std::numeric_limits<std::int32_t>::min();
+    }
+    if (value > static_cast<double>(std::numeric_limits<std::int32_t>::max()) / kManagedBridgeValueScale) {
+        return std::numeric_limits<std::int32_t>::max();
+    }
+    return static_cast<std::int32_t>(std::llround(value * kManagedBridgeValueScale));
+}
+
 std::uintptr_t DistanceFromPreferredSize(std::uintptr_t size) {
     return size > kPreferredResourceStateRegionSize ? size - kPreferredResourceStateRegionSize : kPreferredResourceStateRegionSize - size;
 }
@@ -1030,6 +1087,90 @@ std::string ResourceState::DebugProbe(std::string_view resource_id, std::int32_t
 
     std::string json;
     if (!InvokeManagedBridgeJson(write ? "DebugWriteResource" : "DebugProbeResource", resource_type, value, json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::ManagedFeatureState(std::string_view feature_id) const {
+    std::int32_t feature_type = 0;
+    if (!ManagedFeatureIdForBridge(feature_id, feature_type)) {
+        return {};
+    }
+
+    std::string json;
+    if (!InvokeManagedBridgeJson("FeatureStateJson", feature_type, 0, json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::SetManagedFeature(std::string_view feature_id, bool enabled) const {
+    std::int32_t feature_type = 0;
+    if (!ManagedFeatureIdForBridge(feature_id, feature_type)) {
+        return {};
+    }
+
+    std::string json;
+    if (!InvokeManagedBridgeJson("FeatureSetJson", feature_type, enabled ? 1 : 0, json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::TickManagedFeatures() const {
+    std::string json;
+    if (!InvokeManagedBridgeJson("FeatureTickJson", 0, 0, json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::ManagedParamState(std::string_view param_id) const {
+    std::int32_t param_type = 0;
+    if (!ManagedParamIdForBridge(param_id, param_type)) {
+        return {};
+    }
+
+    std::string json;
+    if (!InvokeManagedBridgeJson("ParamStateJson", param_type, 0, json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::SetManagedParam(std::string_view param_id, double value) const {
+    std::int32_t param_type = 0;
+    if (!ManagedParamIdForBridge(param_id, param_type)) {
+        return {};
+    }
+
+    std::string json;
+    if (!InvokeManagedBridgeJson("ParamSetJson", param_type, ScaleManagedBridgeValue(value), json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::CurrentUnitState() const {
+    std::string json;
+    if (!InvokeManagedBridgeJson("UnitEditorStateJson", 0, 0, json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::SetCurrentUnitField(std::int32_t field_id, double value) const {
+    std::string json;
+    if (!InvokeManagedBridgeJson("UnitEditorSetJson", field_id, ScaleManagedBridgeValue(value), json)) {
+        return {};
+    }
+    return json;
+}
+
+std::string ResourceState::RestoreManagedFeatures() const {
+    std::string json;
+    if (!InvokeManagedBridgeJson("FeatureRestoreJson", 0, 0, json)) {
         return {};
     }
     return json;

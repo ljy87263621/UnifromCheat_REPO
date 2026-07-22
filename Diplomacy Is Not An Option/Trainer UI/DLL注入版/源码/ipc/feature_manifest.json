@@ -239,13 +239,42 @@
   ],
   "expansions": [
     {
+      "id": "sandbox_mode",
+      "labelKey": "sandboxMode",
+      "displayName": "Sandbox mode",
+      "priority": 0,
+      "status": "experimental",
+      "externalStatus": "experimental",
+      "externalStrategy": "managed_sandbox_mode_bridge",
+      "internalStrategy": "Managed bridge temporarily sets missionConfiguration.type to Sandbox, creates a minimal sandboxOverride when absent, and restores both on shutdown.",
+      "uiVisible": false,
+      "sdkClues": [
+        "Components.SingletonComponents.CurrentSettingsSingleton",
+        "ScriptableObjectDefinitions.MissionConfiguration.MissionType.Sandbox",
+        "ScriptableObjectDefinitions.ConfigOverrides.SandboxOverride",
+        "ScriptableObjectDefinitions.ConfigOverrides.SandboxCheats"
+      ],
+      "hookFeatureNames": [
+        "sandbox_mode"
+      ],
+      "parameters": [],
+      "verificationNotes": [
+        "Managed bridge path temporarily changes CurrentSettingsSingleton.missionConfiguration.type to Sandbox on the game main thread.",
+        "If sandboxOverride is missing, the bridge creates a minimal runtime SandboxOverride so SandboxCheats can be read by game systems.",
+        "The original mission type and sandboxOverride are captured and restored by sandbox_mode off or shutdown.",
+        "Overlay does not expose sandbox_mode as a standalone card; native sandbox cheat toggles use this path only while active and restore it when the last one is disabled.",
+        "Responses expose trainerOverride so callers can distinguish game Sandbox state from trainer overrides."
+      ]
+    },
+    {
       "id": "instant_build",
       "labelKey": "instantBuild",
       "displayName": "Instant build",
       "priority": 1,
+      "status": "experimental",
       "externalStatus": "experimental",
-      "externalStrategy": "confirm_burst_signature_then_force_progress_store",
-      "internalStrategy": "Patch ConstructionSystem BuildConstructionJob or ConstructionTime in injected runtime.",
+      "externalStrategy": "managed_auto_sandbox_cheat_proxy",
+      "internalStrategy": "Managed bridge temporarily changes MissionType to Sandbox, writes SandboxCheats.immediateConstruction, applies the construction ECS proxy, and restores when no managed sandbox cheat remains.",
       "sdkClues": [
         "Systems.ConstructionSystems.ConstructionSystem",
         "BuildConstructionJob",
@@ -253,6 +282,12 @@
       ],
       "hookFeatureNames": [
         "instant_build"
+      ],
+      "parameters": [],
+      "verificationNotes": [
+        "Managed bridge auto-enters MissionType.Sandbox, writes SandboxCheats.immediateConstruction, then proxies the native effect on ConstructionWorkCollector.",
+        "The bridge captures/restores missionConfiguration.type and sandboxOverride when the last managed sandbox cheat is disabled.",
+        "Verify ConstructionWorkCollector reaches completion and building becomes usable."
       ]
     },
     {
@@ -260,25 +295,55 @@
       "labelKey": "resourceGainMultiplier",
       "displayName": "Resource gain multiplier",
       "priority": 2,
-      "externalStatus": "needs-signature",
-      "externalStrategy": "hook_resource_delta",
-      "internalStrategy": "Patch ApplyResourceChanges or ResourceProduceJob and multiply positive deltas before commit.",
+      "status": "runtime-ready",
+      "externalStatus": "runtime-ready",
+      "externalStrategy": "managed_semantic_ecs_param_bridge",
+      "internalStrategy": "Managed bridge tracks resource snapshots and writes positive-delta compensation during feature.tick.",
       "sdkClues": [
         "CalculateResourceChanges",
         "ApplyResourceChanges",
         "ResourceProduceJob",
         "Components.WorkerCatchResource"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [
+        {
+          "id": "resource_gain_multiplier",
+          "featureId": "resource_gain_multiplier",
+          "labelKey": "resourceGainMultiplier",
+          "valueType": "float",
+          "control": "slider-input",
+          "default": 1.0,
+          "min": 1.0,
+          "max": 10.0,
+          "step": 1.0,
+          "unit": "x",
+          "status": "runtime-ready",
+          "allowedValues": [
+            1.0,
+            2.0,
+            5.0,
+            10.0
+          ],
+          "appliedWhen": "managed-semantic-ecs-tick",
+          "description": "Managed bridge compensates positive ECS resource deltas during feature.tick; costs and negative deltas are left unchanged."
+        }
+      ],
+      "verificationNotes": [
+        "Managed bridge captures resource snapshots and compensates only positive deltas during feature.tick.",
+        "Verify building/training/research costs and negative deltas are not multiplied.",
+        "Cross-check worker delivery and production gains against the displayed resource values."
+      ]
     },
     {
       "id": "free_build_train",
       "labelKey": "freeBuildTrain",
       "displayName": "Free build / train",
       "priority": 3,
+      "status": "experimental",
       "externalStatus": "experimental",
-      "externalStrategy": "confirm_resource_check_signature_then_force_bool",
-      "internalStrategy": "Patch CheckEnoughFreeSpaceResourceJob or construction/train cost checks in injected runtime.",
+      "externalStrategy": "managed_auto_sandbox_cheat_proxy",
+      "internalStrategy": "Managed bridge temporarily changes MissionType to Sandbox, writes SandboxCheats.freeConstructionAndTrain, applies zero-cost PriceBase proxy blobs, and restores originals.",
       "sdkClues": [
         "PrepareEnoughFreeSpaceResourceJob",
         "CheckEnoughFreeSpaceResourceJob",
@@ -286,6 +351,13 @@
       ],
       "hookFeatureNames": [
         "free_build_train"
+      ],
+      "parameters": [],
+      "verificationNotes": [
+        "Managed bridge auto-enters MissionType.Sandbox, writes SandboxCheats.freeConstructionAndTrain, then proxies price effects through PriceBase blobs.",
+        "Turning the feature off or shutting down must restore sandboxOverride and every captured PriceBase blob reference.",
+        "Verify ResourcesChangeTracker.Enough, SpentCurrent, BuildResourcesCoefficients, and ArmyTrainingSystem stay in sync.",
+        "Do not publish if UI says affordable but click execution still fails."
       ]
     },
     {
@@ -293,39 +365,98 @@
       "labelKey": "researchSpeedMultiplier",
       "displayName": "Research speed multiplier",
       "priority": 4,
-      "externalStatus": "needs-signature",
-      "externalStrategy": "hook_research_progress_delta",
-      "internalStrategy": "Patch UpdateResearchSpeedJob or ResearchProgressData in injected runtime.",
+      "status": "runtime-ready",
+      "externalStatus": "runtime-ready",
+      "externalStrategy": "managed_semantic_ecs_param_bridge",
+      "internalStrategy": "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed and restores the original value when reset.",
       "sdkClues": [
         "Systems.ResearchSystem",
         "UpdateResearchSpeedJob",
         "Components.RawComponents.ResearchComponents.ResearchProgressData"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [
+        {
+          "id": "research_speed_multiplier",
+          "featureId": "research_speed_multiplier",
+          "labelKey": "researchSpeedMultiplier",
+          "valueType": "float",
+          "control": "slider-input",
+          "default": 1.0,
+          "min": 1.0,
+          "max": 10.0,
+          "step": 1.0,
+          "unit": "x",
+          "status": "runtime-ready",
+          "allowedValues": [
+            1.0,
+            2.0,
+            5.0,
+            10.0
+          ],
+          "appliedWhen": "managed-semantic-ecs",
+          "description": "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed and restores the original value when reset."
+        }
+      ],
+      "verificationNotes": [
+        "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed from the game main thread.",
+        "Resetting the multiplier to 1x must restore the original research speed value.",
+        "Verify completeResearches is updated and unlocked tech is usable, not just progress UI."
+      ]
     },
     {
       "id": "resource_capacity_multiplier",
       "labelKey": "resourceCapacityMultiplier",
       "displayName": "Resource capacity multiplier",
       "priority": 5,
-      "externalStatus": "needs-signature",
-      "externalStrategy": "patch_resource_storage_capacity",
-      "internalStrategy": "Patch UpdateResourceStorages or ResourceState capacity writes in injected runtime.",
+      "status": "runtime-ready",
+      "externalStatus": "runtime-ready",
+      "externalStrategy": "managed_semantic_ecs_param_bridge",
+      "internalStrategy": "Managed bridge replaces StorageBase capacity blobs with scaled runtime blobs and restores originals when reset.",
       "sdkClues": [
         "Systems.GameStateSystems.ResourceState",
         "UpdateResourceStorages",
         "Utility.InterfacesStorage.IResourceStorage"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [
+        {
+          "id": "resource_capacity_multiplier",
+          "featureId": "resource_capacity_multiplier",
+          "labelKey": "resourceCapacityMultiplier",
+          "valueType": "float",
+          "control": "slider-input",
+          "default": 1.0,
+          "min": 1.0,
+          "max": 10.0,
+          "step": 1.0,
+          "unit": "x",
+          "status": "runtime-ready",
+          "allowedValues": [
+            1.0,
+            2.0,
+            5.0,
+            10.0
+          ],
+          "appliedWhen": "managed-semantic-ecs",
+          "description": "Managed bridge backs up StorageBase blobs, scales capacity fields, and restores originals when reset."
+        }
+      ],
+      "verificationNotes": [
+        "Managed bridge backs up StorageBase blobs and scales capacity fields on per-entity replacement blobs.",
+        "Resetting the multiplier to 1x must restore every captured StorageBase blob reference.",
+        "Verify storage UI, actual storage acceptance, and overflow checks agree."
+      ]
     },
     {
       "id": "instant_train",
       "labelKey": "instantTrain",
       "displayName": "Instant train",
       "priority": 6,
+      "status": "experimental",
       "externalStatus": "experimental",
-      "externalStrategy": "confirm_training_progress_signature_then_force_store",
-      "internalStrategy": "Patch TrainItemState or trainer progress jobs in injected runtime.",
+      "externalStrategy": "managed_auto_sandbox_cheat_proxy",
+      "internalStrategy": "Managed bridge temporarily changes MissionType to Sandbox, writes SandboxCheats.immediateTrain, applies the training ECS proxy, and restores when no managed sandbox cheat remains.",
       "sdkClues": [
         "Systems.GameStateSystems.TrainItemState",
         "Systems.GameStateSystems.UpdateSelectedTrainersJob",
@@ -333,6 +464,11 @@
       ],
       "hookFeatureNames": [
         "instant_train"
+      ],
+      "parameters": [],
+      "verificationNotes": [
+        "Managed bridge auto-enters MissionType.Sandbox, writes SandboxCheats.immediateTrain, then proxies training completion through UnitTrainingProcess.",
+        "Verify unit entity spawns and queue state clears, not just progress bar."
       ]
     },
     {
@@ -340,6 +476,7 @@
       "labelKey": "armyPopulationLimit",
       "displayName": "Army and population limit",
       "priority": 7,
+      "status": "needs-signature",
       "externalStatus": "needs-signature",
       "externalStrategy": "patch_limit_update_jobs",
       "internalStrategy": "Patch UpdateArmyLimitJob and MaxPopulationCheatCommand handling in injected runtime.",
@@ -348,13 +485,19 @@
         "Components.RawComponents.MaxPopulationCheatCommand",
         "Systems.PeoplePopulationSystem"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [],
+      "verificationNotes": [
+        "CE/Burst: locate UpdateArmyLimitJob and related population limit writes.",
+        "Verify actual recruit/resident checks use the patched limit."
+      ]
     },
     {
       "id": "food_consumption_multiplier",
       "labelKey": "foodConsumptionMultiplier",
       "displayName": "Food consumption multiplier",
       "priority": 8,
+      "status": "needs-signature",
       "externalStatus": "needs-signature",
       "externalStrategy": "patch_food_consumption_jobs",
       "internalStrategy": "Patch ProcessCitizensToHungryJob or food-consuming modifiers in injected runtime.",
@@ -363,13 +506,19 @@
         "ProcessHungryCitizensJob",
         "Components.RawComponents.BuildingFoodConsumingModifiersCalculateTask"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [],
+      "verificationNotes": [
+        "CE/Burst: locate FoodConsumingSystem.ProcessHungryCitizensJob consumption delta.",
+        "Only reduce consumption; do not skip hunger/death event accounting."
+      ]
     },
     {
       "id": "fast_repair",
       "labelKey": "fastRepair",
       "displayName": "Fast repair",
       "priority": 9,
+      "status": "needs-signature",
       "externalStatus": "needs-signature",
       "externalStrategy": "patch_repair_progress_job",
       "internalStrategy": "Patch AutoRepair_Per_Building_Job or BuildingRepairCommand handling in injected runtime.",
@@ -378,13 +527,19 @@
         "Components.Commands.BuildingRepairCommand",
         "Components.RawComponents.UIComponents.GameStateUpdateGlobalRepair"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [],
+      "verificationNotes": [
+        "CE/Burst: locate AutoRepairTrackSystem.AutoRepair_Per_Building_Job progress delta.",
+        "Verify repair command state and resource costs remain coherent."
+      ]
     },
     {
       "id": "friendly_invincible",
       "labelKey": "friendlyInvincible",
       "displayName": "Friendly invincible",
       "priority": 10,
+      "status": "internal-first",
       "externalStatus": "internal-first",
       "externalStrategy": "not_recommended_until_faction_filter_is_verified",
       "internalStrategy": "Patch health or damage jobs after filtering Citizen and player-owned building entities.",
@@ -393,7 +548,223 @@
         "Components.RawComponents.UIComponents.GameStateUpdateHealth",
         "Systems.GameStateSystems.SelectedUnitsState"
       ],
-      "hookFeatureNames": []
+      "hookFeatureNames": [],
+      "parameters": [],
+      "verificationNotes": [
+        "Needs entity ownership/faction filter before any damage prevention patch.",
+        "Prefer managed/BepInEx-style semantic hook over a broad damage AOB patch."
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "id": "resource_gain_multiplier",
+      "featureId": "resource_gain_multiplier",
+      "labelKey": "resourceGainMultiplier",
+      "valueType": "float",
+      "control": "slider-input",
+      "default": 1.0,
+      "min": 1.0,
+      "max": 10.0,
+      "step": 1.0,
+      "unit": "x",
+      "status": "runtime-ready",
+      "allowedValues": [
+        1.0,
+        2.0,
+        5.0,
+        10.0
+      ],
+      "appliedWhen": "managed-semantic-ecs-tick",
+      "description": "Managed bridge compensates positive ECS resource deltas during feature.tick; costs and negative deltas are left unchanged."
+    },
+    {
+      "id": "research_speed_multiplier",
+      "featureId": "research_speed_multiplier",
+      "labelKey": "researchSpeedMultiplier",
+      "valueType": "float",
+      "control": "slider-input",
+      "default": 1.0,
+      "min": 1.0,
+      "max": 10.0,
+      "step": 1.0,
+      "unit": "x",
+      "status": "runtime-ready",
+      "allowedValues": [
+        1.0,
+        2.0,
+        5.0,
+        10.0
+      ],
+      "appliedWhen": "managed-semantic-ecs",
+      "description": "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed and restores the original value when reset."
+    },
+    {
+      "id": "resource_capacity_multiplier",
+      "featureId": "resource_capacity_multiplier",
+      "labelKey": "resourceCapacityMultiplier",
+      "valueType": "float",
+      "control": "slider-input",
+      "default": 1.0,
+      "min": 1.0,
+      "max": 10.0,
+      "step": 1.0,
+      "unit": "x",
+      "status": "runtime-ready",
+      "allowedValues": [
+        1.0,
+        2.0,
+        5.0,
+        10.0
+      ],
+      "appliedWhen": "managed-semantic-ecs",
+      "description": "Managed bridge backs up StorageBase blobs, scales capacity fields, and restores originals when reset."
+    }
+  ],
+  "hotkeys": [
+    {
+      "id": "overlay.toggle",
+      "labelKey": "overlayToggle",
+      "displayName": "Toggle overlay",
+      "defaultBinding": "F10",
+      "global": true,
+      "editable": true,
+      "status": "confirmed",
+      "command": "overlay.toggle",
+      "target": "",
+      "value": 0.0
+    },
+    {
+      "id": "overlay.show",
+      "labelKey": "overlayShow",
+      "displayName": "Show overlay",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "confirmed",
+      "command": "overlay.show",
+      "target": "",
+      "value": 0.0
+    },
+    {
+      "id": "overlay.hide",
+      "labelKey": "overlayHide",
+      "displayName": "Hide overlay",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "confirmed",
+      "command": "overlay.hide",
+      "target": "",
+      "value": 0.0
+    },
+    {
+      "id": "section.resources.toggle",
+      "labelKey": "sectionResourcesToggle",
+      "displayName": "Collapse resources",
+      "defaultBinding": "",
+      "global": false,
+      "editable": true,
+      "status": "confirmed",
+      "command": "section.toggle",
+      "target": "resources",
+      "value": 0.0
+    },
+    {
+      "id": "section.parameters.toggle",
+      "labelKey": "sectionParametersToggle",
+      "displayName": "Collapse multipliers",
+      "defaultBinding": "",
+      "global": false,
+      "editable": true,
+      "status": "confirmed",
+      "command": "section.toggle",
+      "target": "parameters",
+      "value": 0.0
+    },
+    {
+      "id": "section.experimental.toggle",
+      "labelKey": "sectionExperimentalToggle",
+      "displayName": "Collapse experimental",
+      "defaultBinding": "",
+      "global": false,
+      "editable": true,
+      "status": "confirmed",
+      "command": "section.toggle",
+      "target": "experimental",
+      "value": 0.0
+    },
+    {
+      "id": "hook.research_instant.toggle",
+      "labelKey": "researchInstantHotkey",
+      "displayName": "Toggle instant research",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "confirmed",
+      "command": "hook.toggle",
+      "target": "research_instant",
+      "value": 0.0
+    },
+    {
+      "id": "feature.instant_build.toggle",
+      "labelKey": "instantBuildHotkey",
+      "displayName": "Toggle instant build",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "experimental",
+      "command": "feature.toggle",
+      "target": "instant_build",
+      "value": 0.0
+    },
+    {
+      "id": "feature.instant_train.toggle",
+      "labelKey": "instantTrainHotkey",
+      "displayName": "Toggle instant train",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "experimental",
+      "command": "feature.toggle",
+      "target": "instant_train",
+      "value": 0.0
+    },
+    {
+      "id": "feature.free_build_train.toggle",
+      "labelKey": "freeBuildTrainHotkey",
+      "displayName": "Toggle free build/train",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "experimental",
+      "command": "feature.toggle",
+      "target": "free_build_train",
+      "value": 0.0
+    },
+    {
+      "id": "param.resource_gain_multiplier.2x",
+      "labelKey": "resourceGain2xHotkey",
+      "displayName": "Resource gain 2x",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "runtime-ready",
+      "command": "feature.param.set",
+      "target": "resource_gain_multiplier",
+      "value": 2.0
+    },
+    {
+      "id": "param.research_speed_multiplier.2x",
+      "labelKey": "researchSpeed2xHotkey",
+      "displayName": "Research speed 2x",
+      "defaultBinding": "",
+      "global": true,
+      "editable": true,
+      "status": "runtime-ready",
+      "command": "feature.param.set",
+      "target": "research_speed_multiplier",
+      "value": 2.0
     }
   ]
 }

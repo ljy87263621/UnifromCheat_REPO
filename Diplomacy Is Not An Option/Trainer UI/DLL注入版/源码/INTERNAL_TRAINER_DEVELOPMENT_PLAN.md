@@ -37,8 +37,8 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\Standalone版\源码
 | wood | `0x1BE8C6` | 木材捕获 Hook |
 | stone | `0x1BE9A3` | 石材捕获 Hook |
 | iron | `0x26B069` | 铁捕获 Hook |
-| soul | `CurrentSouls` ECS singleton；诊断偏移 `GameState.ResourceState +0x18` | 灵魂水晶，DLL 内部符号使用 `soul`；正式读写优先通过 `DiplomacyTrainerManagedBridge.dll` 调用 Unity.Entities 单例，不再使用误命中的 `crystal` Burst 候选点 |
-| coin | `CurrentMoney` ECS singleton；诊断偏移 `GameState.ResourceState +0x14` | 金币，正式读写优先通过 `DiplomacyTrainerManagedBridge.dll` 调用 Unity.Entities 单例；`GameState.ResourceState` 和基础资源扫描只作为降级诊断路径 |
+| soul | `CurrentSouls` ECS singleton；诊断偏移 `GameState.ResourceState +0x18` | 灵魂水晶，DLL 内部符号使用 `soul`；正式读写优先通过嵌入式 `DiplomacyTrainerManagedBridgeRuntimeV5.dll` 调用 Unity.Entities 单例，不再使用误命中的 `crystal` Burst 候选点 |
+| coin | `CurrentMoney` ECS singleton；诊断偏移 `GameState.ResourceState +0x14` | 金币，正式读写优先通过嵌入式 `DiplomacyTrainerManagedBridgeRuntimeV5.dll` 调用 Unity.Entities 单例；`GameState.ResourceState` 和基础资源扫描只作为降级诊断路径 |
 | research_read / research_instant | `0x6D9D1F` | 科技进度读取与瞬间研究 |
 
 当前外部 GUI 只在侧边栏保留 `Overview / Features / Logs`。内部版应延续这个布局：资源和科技作为 `Features` 页内子模块，不在功能页常态显示模块基址；模块基址只进入诊断日志和调试状态。
@@ -63,7 +63,7 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\FEATURE_EXPANSION_ROA
 
 ## 2. 范围边界
 
-内部版要交付的是本游戏的单机本地 DLL 注入式修改器，不依赖 Cheat Engine，不实现反作弊绕过，不做网络对战场景支持。
+内部版要交付的是本游戏的单机本地 DLL 注入式修改器，不依赖 Cheat Engine。
 
 必须支持：
 
@@ -217,9 +217,9 @@ Phase 10 已实现 Native Win32 GDI 交互式 Overlay：顶部状态栏显示 PI
 | `definition` | `{}` | process、hooks、resources、localizationKeys | 对齐外部版 `/definition` |
 | `status` | `{}` | loaded、module、resolved、active、resourceStateReady | 对齐外部版 `/status`，基址字段仅诊断使用 |
 | `resolve` | `{ "features": ["init", "wood"] }` | resolved map | 手动触发解析 |
-| `hook.set` | `{ "name": "wood", "enabled": true }` / `{ "name": "research_instant", "enabled": true }` | active map | 开关 Hook；DLL 注入成功后自动启用 `init` / `wood` / `stone` / `iron` 捕获 Hook，`research_instant` 仍由用户显式启用 |
+| `hook.set` | `{ "name": "wood", "enabled": true }` / `{ "name": "research_instant", "enabled": true }` | active map | 开关 Hook；DLL 注入成功后自动启用 `init` / `wood` / `stone` / `iron` 捕获 Hook，`research_instant` 可通过 `hook.set` 启用 |
 | `resource.read` | `{ "name": "wood" }` | name、address、source、value | 读取资源；`soul`/`coin` 优先返回 `managed_bridge`，`source` 也用于诊断 `capture`、`mono_static` 或扫描降级来源 |
-| `resource.write` | `{ "name": "wood", "value": 9999 }` | name、address、source、value、retained | 写资源，GUI/Overlay 必须是用户显式动作；`retained=false` 表示游戏状态在写后短时间内覆盖了该值 |
+| `resource.write` | `{ "name": "wood", "value": 9999 }` | name、address、source、value、retained | 写资源；`retained=false` 表示游戏状态在写后短时间内覆盖了该值 |
 | `logs.tail` | `{ "after": 0 }` | entries、next | 拉取日志 |
 | `overlay.status` | `{}` | running、visible、hotkey、mode、snapshot | 获取 Phase 10 交互式 Overlay 状态 |
 | `overlay.show` | `{}` | running、visible、hotkey、mode、snapshot | 显示 Overlay |
@@ -271,7 +271,7 @@ Phase 10 已实现 Native Win32 GDI 交互式 Overlay：顶部状态栏显示 PI
 | Phase 6 | 资源捕获 Hook | 实机逐个启用 `init`、`wood`、`stone`、`iron` 捕获 Hook | ResourceState、ResourceService、资源读取 | 六类资源可读取；关闭 Hook 后目标字节恢复；`soul`/`coin` 依赖 ResourceState 的错误可解释 |
 | Phase 7 | 功能写入闭环 | 接入资源写入和 `research_instant`，保留范围门控与安全限制 | `resource.write`、`hook.set research_instant`、写入审计日志 | 资源值和研究功能可验证；shutdown 后全部恢复 |
 | Phase 8 | UI 对接契约 | DLL 注入版冻结 `dll-ipc` Named Pipe 协议，供外部 GUI 或脚本连接 | `definition`、`status`、`hook.set`、`resource.read/write`、错误码 | DLL 发布包不修改 Standalone 源码；外部 GUI 只按协议接入；基址只进入日志/诊断 |
-| Phase 9 | 打包发布 | 生成 DLL 注入版发布目录和验证报告 | `DiplomacyTrainer.dll`、`DiplomacyTrainer.exe`、`DiplomacyTrainerManagedBridge.dll`、manifest、coverage、verification matrix | 构建产物只进入 `DLL注入版\构建产物`；发布包按 `release\vX.Y.Z` 分离，可从空目录一键启动注入流程 |
+| Phase 9 | 打包发布 | 生成 DLL 注入版发布目录和验证报告 | 用户包：`DiplomacyTrainer.dll`、`DiplomacyTrainer.exe`；dev/report 产物：manifest、schema、coverage、verification matrix | 构建产物只进入 `DLL注入版\构建产物`；managed bridge V5 嵌入主 DLL 并展开到 LocalAppData；发布包按 `release\vX.Y.Z` 分离，可从空目录一键启动注入流程 |
 | Phase 10 | 后续增强 | 扩展建造/训练/速度、Overlay、WinUI 生产迁移 | 新 Hook、Native GDI 交互式 Overlay、WinUI backend | 交互式 Overlay 已验证并支持缩放、字体随窗口大小自适应、扩大 Log 区；不影响 Phase 9 稳定包；每个写入型增强功能有签名验证和回滚测试 |
 
 ### Phase 依赖关系
@@ -321,8 +321,8 @@ Phase 5 之前禁止对真实游戏进程写入 Hook。Phase 7 之前禁止对�
 | M6 Resource Read Ready | Phase 6 | 资源读取闭环 |
 | M7 Write Feature Ready | Phase 7 | 资源写入和科技 Hook 闭环 |
 | M8 IPC Contract Ready | Phase 8 | DLL 后端协议可供 GUI 或脚本对接 |
-| M9 Release Candidate | Phase 9 | 可打包交付 exe + dll |
-| M10 Read-only Overlay | Phase 10 | DLL 内置 F10 Native GDI 只读状态 Overlay |
+| M9 Release Candidate | Phase 9 | 可打包交付 exe + dll 两文件用户包 |
+| M10 Interactive Overlay + Hotkeys | Phase 10 | DLL 内置 F10 Native GDI 交互式 Overlay、滚动/拖拽缩放和可配置快捷键 |
 
 ## 8. 开发流程
 
@@ -436,7 +436,7 @@ Acceptance:
 
 - [ ] 先通过 `init`、`wood`、`stone`、`iron` 捕获寄存器槽位建立已知资源地址。
 - [x] 根据 `RESOURCE_STATE_OFFSETS` 推导统一 ResourceState 基址；DLL 将 Mono 静态 `GameState.ResourceState` 保留为缓存诊断路径，扫描候选只作为降级路径。
-- [x] 对 `soul` 和 `coin` 使用 `DiplomacyTrainerManagedBridge.dll` 读写 ECS `CurrentSouls` / `CurrentMoney`；ResourceState 偏移 `soul = +0x18`、`coin = +0x14` 只用于诊断回落。
+- [x] 对 `soul` 和 `coin` 使用嵌入式 `DiplomacyTrainerManagedBridgeRuntimeV5.dll` 读写 ECS `CurrentSouls` / `CurrentMoney`；ResourceState 偏移 `soul = +0x18`、`coin = +0x14` 只用于诊断回落。
 - [ ] 写入资源前校验地址可写、值范围为非负 32-bit 整数。
 - [ ] 写入日志记录资源名和值，不在普通 UI 返回裸地址。
 
@@ -444,7 +444,7 @@ Acceptance:
 
 - 六类资源都能通过 `resource.read` 返回值。
 - 未建立 ResourceState 前读取 `soul`/`coin` 返回 `resource_state_unresolved`。
-- 写入只由 `resource.write` 命令或 Overlay Apply 显式触发，不由轮询、启动或连接自动触发。
+- 资源写入入口为 `resource.write` 命令和 Overlay Apply。
 
 ### Task 7: IPC Server 与 GUI Adapter
 
@@ -533,7 +533,6 @@ D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版\构建�
 - 写入 Hook 时暂停其他线程或使用明确的受控 patch 窗口，写完调用 `FlushInstructionCache`。
 - 禁用 Hook 时先恢复原始字节，再释放 code cave。
 - DLL 卸载时必须遍历全部 active hooks；单个 Hook 恢复失败时继续恢复其他 Hook，并记录错误。
-- 资源写入必须是 GUI/Overlay/IPC 的明确用户动作，不能由轮询、启动、连接自动触发。
 - 未确认版本只允许 `health`、`definition`、`status` 和日志命令，不允许 Hook 和写资源。
 - 日志不记录完整用户路径以外的敏感环境信息，不记录无关进程列表。
 

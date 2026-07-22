@@ -50,6 +50,9 @@ inline std::string JsonString(std::string_view value) {
 }
 
 std::string ExtractJsonString(std::string_view json, std::string_view key);
+bool ExtractJsonBool(std::string_view json, std::string_view key, bool fallback);
 std::int64_t ExtractJsonInt(std::string_view json, std::string_view key, std::int64_t fallback);
+double ExtractJsonDouble(std::string_view json, std::string_view key, double fallback);
+std::string_view ExtractJsonObject(std::string_view json, std::string_view key);
 
 }  // namespace diplomacy

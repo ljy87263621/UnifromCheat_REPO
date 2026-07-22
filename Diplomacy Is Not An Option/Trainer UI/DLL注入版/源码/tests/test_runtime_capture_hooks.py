@@ -26,7 +26,9 @@ class RuntimeCaptureHookTests(unittest.TestCase):
 
     def test_shutdown_path_does_not_refresh_resource_snapshot(self) -> None:
         text = RUNTIME.read_text(encoding="utf-8")
-        shutdown = text[text.index('if (command == "shutdown")') : text.index('return ErrorResponse(id, "invalid_request"')]
+        start = text.index('if (command == "shutdown")')
+        end = text.index('return ErrorResponse(id, "invalid_request"', start)
+        shutdown = text[start:end]
         self.assertIn("RestoreHooks();", shutdown)
         self.assertIn("overlay_.Hide();", shutdown)
         self.assertNotIn("RefreshOverlaySnapshot();", shutdown)

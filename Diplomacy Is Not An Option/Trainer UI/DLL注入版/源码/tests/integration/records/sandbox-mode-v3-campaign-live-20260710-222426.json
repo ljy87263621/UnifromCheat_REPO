@@ -1,0 +1,279 @@
+{
+  "scenario": "sandbox_mode_v3_campaign_live",
+  "timestamp": "2026-07-10T22:24:26+08:00",
+  "target": {
+    "pid": 37820,
+    "processName": "Diplomacy is Not an Option.exe"
+  },
+  "package": {
+    "version": "v0.2.9",
+    "root": "D:\\Documents\\Trainer\\Diplomacy Is Not An Option\\Trainer UI\\DLL注入版\\构建产物\\release\\v0.2.9",
+    "managedBridgePrimary": "DiplomacyTrainerManagedBridgeRuntimeV3.dll",
+    "managedBridgeAliases": [
+      "DiplomacyTrainerManagedBridgeRuntimeV2.dll",
+      "DiplomacyTrainerManagedBridgeRuntime.dll",
+      "DiplomacyTrainerManagedBridge.dll"
+    ]
+  },
+  "inject": {
+    "command": "DiplomacyTrainer.exe --pid 37820 --timeout-ms 12000",
+    "ok": true,
+    "healthOk": true,
+    "shutdownOk": false,
+    "pipe": "\\\\.\\pipe\\DiplomacyTrainerDll.37820"
+  },
+  "notes": [
+    "The test started from a Campaign missionType with no sandboxOverride.",
+    "Before sandbox_mode, instant_build was blocked with reason sandbox_only.",
+    "feature.set sandbox_mode true changed missionType to Sandbox, created sandboxOverride, and made instant_build available without enabling instant_build.",
+    "feature.set sandbox_mode false restored missionType to Campaign and removed the trainer-created sandboxOverride.",
+    "shutdown after explicit restore reported no remaining sandbox mode capture."
+  ],
+  "ipc": [
+    {
+      "request": {
+        "id": "coin-read-campaign",
+        "command": "resource.read",
+        "payload": {
+          "name": "coin"
+        }
+      },
+      "response": {
+        "id": "coin-read-campaign",
+        "ok": true,
+        "payload": {
+          "name": "coin",
+          "address": 0,
+          "source": "managed_bridge",
+          "value": 25
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "sandbox-state-campaign-before",
+        "command": "feature.state",
+        "payload": {
+          "id": "sandbox_mode"
+        }
+      },
+      "response": {
+        "id": "sandbox-state-campaign-before",
+        "ok": true,
+        "payload": {
+          "ok": true,
+          "mode": "state",
+          "id": "sandbox_mode",
+          "featureId": 4,
+          "source": "managed_bridge_sandbox_cheats",
+          "requestedEnabled": false,
+          "available": true,
+          "enabled": false,
+          "applied": false,
+          "reason": "not_sandbox",
+          "sandbox": false,
+          "missionType": "Campaign",
+          "hasSandboxOverride": false,
+          "originalCaptured": false,
+          "trainerOverride": false
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "instant-build-campaign-before",
+        "command": "feature.state",
+        "payload": {
+          "id": "instant_build"
+        }
+      },
+      "response": {
+        "id": "instant-build-campaign-before",
+        "ok": true,
+        "payload": {
+          "ok": true,
+          "mode": "state",
+          "id": "instant_build",
+          "featureId": 1,
+          "source": "managed_bridge_sandbox_cheats",
+          "requestedEnabled": false,
+          "available": false,
+          "enabled": false,
+          "applied": false,
+          "reason": "sandbox_only",
+          "sandbox": false,
+          "missionType": "Campaign",
+          "hasSandboxOverride": false,
+          "originalCaptured": false
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "sandbox-mode-campaign-on",
+        "command": "feature.set",
+        "payload": {
+          "id": "sandbox_mode",
+          "enabled": true
+        }
+      },
+      "response": {
+        "id": "sandbox-mode-campaign-on",
+        "ok": true,
+        "payload": {
+          "ok": true,
+          "mode": "set",
+          "id": "sandbox_mode",
+          "featureId": 4,
+          "source": "managed_bridge_sandbox_cheats",
+          "requestedEnabled": true,
+          "available": true,
+          "enabled": true,
+          "applied": true,
+          "reason": "applied",
+          "sandbox": true,
+          "missionType": "Sandbox",
+          "hasSandboxOverride": true,
+          "originalCaptured": true,
+          "trainerOverride": true
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "instant-build-campaign-after-on",
+        "command": "feature.state",
+        "payload": {
+          "id": "instant_build"
+        }
+      },
+      "response": {
+        "id": "instant-build-campaign-after-on",
+        "ok": true,
+        "payload": {
+          "ok": true,
+          "mode": "state",
+          "id": "instant_build",
+          "featureId": 1,
+          "source": "managed_bridge_sandbox_cheats",
+          "requestedEnabled": false,
+          "available": true,
+          "enabled": false,
+          "applied": false,
+          "reason": "state",
+          "sandbox": true,
+          "missionType": "Sandbox",
+          "hasSandboxOverride": true,
+          "originalCaptured": false
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "sandbox-mode-campaign-off",
+        "command": "feature.set",
+        "payload": {
+          "id": "sandbox_mode",
+          "enabled": false
+        }
+      },
+      "response": {
+        "id": "sandbox-mode-campaign-off",
+        "ok": true,
+        "payload": {
+          "ok": true,
+          "mode": "set",
+          "id": "sandbox_mode",
+          "featureId": 4,
+          "source": "managed_bridge_sandbox_cheats",
+          "requestedEnabled": false,
+          "available": true,
+          "enabled": false,
+          "applied": true,
+          "reason": "restored",
+          "sandbox": false,
+          "missionType": "Campaign",
+          "hasSandboxOverride": false,
+          "originalCaptured": false,
+          "trainerOverride": false
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "sandbox-state-campaign-after-off",
+        "command": "feature.state",
+        "payload": {
+          "id": "sandbox_mode"
+        }
+      },
+      "response": {
+        "id": "sandbox-state-campaign-after-off",
+        "ok": true,
+        "payload": {
+          "ok": true,
+          "mode": "state",
+          "id": "sandbox_mode",
+          "featureId": 4,
+          "source": "managed_bridge_sandbox_cheats",
+          "requestedEnabled": false,
+          "available": true,
+          "enabled": false,
+          "applied": false,
+          "reason": "not_sandbox",
+          "sandbox": false,
+          "missionType": "Campaign",
+          "hasSandboxOverride": false,
+          "originalCaptured": false,
+          "trainerOverride": false
+        },
+        "error": null
+      }
+    },
+    {
+      "request": {
+        "id": "shutdown-after-campaign-sandbox-test",
+        "command": "shutdown",
+        "payload": {
+          "restore": true
+        }
+      },
+      "response": {
+        "id": "shutdown-after-campaign-sandbox-test",
+        "ok": true,
+        "payload": {
+          "restored": true,
+          "active": {
+            "init": false,
+            "wood": false,
+            "stone": false,
+            "iron": false,
+            "research_instant": false
+          },
+          "managedFeatures": {
+            "sandbox_mode": false,
+            "instant_build": false,
+            "instant_train": false,
+            "free_build_train": false
+          },
+          "managedRestore": {
+            "ok": true,
+            "mode": "restore",
+            "source": "managed_bridge_sandbox_cheats",
+            "originalCaptured": false,
+            "sandboxModeCaptured": false,
+            "restored": false,
+            "reason": "no_original_captured"
+          }
+        },
+        "error": null
+      }
+    }
+  ]
+}

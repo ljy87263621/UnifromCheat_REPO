@@ -10,7 +10,7 @@ target_include_directories(DiplomacyTrainerInjector PRIVATE
 target_compile_definitions(DiplomacyTrainerInjector PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 
 if(MINGW)
-    target_link_options(DiplomacyTrainerInjector PRIVATE -municode)
+    target_link_options(DiplomacyTrainerInjector PRIVATE -municode -static -static-libgcc -static-libstdc++)
 endif()
 
 set_target_properties(DiplomacyTrainerInjector PROPERTIES OUTPUT_NAME DiplomacyTrainerInjector)

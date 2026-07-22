@@ -25,11 +25,18 @@ class ResourceStateDebugBridgeTests(unittest.TestCase):
         self.assertIn("SendMessageTimeoutW", text)
         self.assertIn("game_thread_dispatch_failed", text)
         self.assertIn("ShutdownManagedBridgeDispatcher", text)
+        self.assertIn("EnsureEmbeddedManagedBridgeRuntime", text)
+        self.assertIn("DiplomacyTrainerManagedBridgeRuntimeV5.dll", text)
+        self.assertIn("DiplomacyTrainerManagedBridgeRuntimeV4.dll", text)
+        self.assertIn("DiplomacyTrainerManagedBridgeRuntimeV3.dll", text)
+        self.assertIn("DiplomacyTrainerManagedBridgeRuntimeV2.dll", text)
         self.assertIn("DiplomacyTrainerManagedBridgeRuntime.dll", text)
         self.assertIn("DiplomacyTrainerManagedBridge.dll", text)
         self.assertIn('"DebugWriteResource"', text)
         self.assertIn('"DebugProbeResource"', text)
         self.assertIn("ResourceState::DebugProbe", text)
+        self.assertIn('feature_id == "sandbox_mode"', text)
+        self.assertIn("type = 4;", text)
 
 
 if __name__ == "__main__":

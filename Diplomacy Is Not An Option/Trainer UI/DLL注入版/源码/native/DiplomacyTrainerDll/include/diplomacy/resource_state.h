@@ -33,6 +33,14 @@ public:
     ResourceReadResult Read(const generated::ResourceDefinition& resource) const;
     ResourceReadResult Write(const generated::ResourceDefinition& resource, std::int32_t value) const;
     std::string DebugProbe(std::string_view resource_id, std::int32_t value, bool write) const;
+    std::string ManagedFeatureState(std::string_view feature_id) const;
+    std::string SetManagedFeature(std::string_view feature_id, bool enabled) const;
+    std::string TickManagedFeatures() const;
+    std::string ManagedParamState(std::string_view param_id) const;
+    std::string SetManagedParam(std::string_view param_id, double value) const;
+    std::string CurrentUnitState() const;
+    std::string SetCurrentUnitField(std::int32_t field_id, double value) const;
+    std::string RestoreManagedFeatures() const;
     void ShutdownManagedBridgeDispatcher() const;
     bool HasFeatureCapture(const std::string& feature_name) const;
     bool HasAnyCapture() const;

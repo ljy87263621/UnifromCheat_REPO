@@ -21,6 +21,319 @@ HEADER_PATH = (
 DLL_EXCLUDED_SIGNATURE_NAMES = {"crystal", "coin"}
 DLL_RESOURCE_NAMES = ("food", "wood", "stone", "iron", "soul", "coin")
 RESOURCE_STATE_FEATURE_NAME = "resource_state"
+PARAMETER_DEFINITIONS: dict[str, dict[str, Any]] = {
+    "resource_gain_multiplier": {
+        "labelKey": "resourceGainMultiplier",
+        "valueType": "float",
+        "control": "slider-input",
+        "default": 1.0,
+        "min": 1.0,
+        "max": 10.0,
+        "step": 1.0,
+        "unit": "x",
+        "status": "runtime-ready",
+        "allowedValues": [1.0, 2.0, 5.0, 10.0],
+        "appliedWhen": "managed-semantic-ecs-tick",
+        "description": "Managed bridge compensates positive ECS resource deltas during feature.tick; costs and negative deltas are left unchanged.",
+    },
+    "research_speed_multiplier": {
+        "labelKey": "researchSpeedMultiplier",
+        "valueType": "float",
+        "control": "slider-input",
+        "default": 1.0,
+        "min": 1.0,
+        "max": 10.0,
+        "step": 1.0,
+        "unit": "x",
+        "status": "runtime-ready",
+        "allowedValues": [1.0, 2.0, 5.0, 10.0],
+        "appliedWhen": "managed-semantic-ecs",
+        "description": "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed and restores the original value when reset.",
+    },
+    "resource_capacity_multiplier": {
+        "labelKey": "resourceCapacityMultiplier",
+        "valueType": "float",
+        "control": "slider-input",
+        "default": 1.0,
+        "min": 1.0,
+        "max": 10.0,
+        "step": 1.0,
+        "unit": "x",
+        "status": "runtime-ready",
+        "allowedValues": [1.0, 2.0, 5.0, 10.0],
+        "appliedWhen": "managed-semantic-ecs",
+        "description": "Managed bridge backs up StorageBase blobs, scales capacity fields, and restores originals when reset.",
+    },
+}
+HOTKEY_DEFINITIONS: list[dict[str, Any]] = [
+    {
+        "id": "overlay.toggle",
+        "labelKey": "overlayToggle",
+        "displayName": "Toggle overlay",
+        "defaultBinding": "F10",
+        "global": True,
+        "editable": True,
+        "status": "confirmed",
+        "command": "overlay.toggle",
+        "target": "",
+        "value": 0.0,
+    },
+    {
+        "id": "overlay.show",
+        "labelKey": "overlayShow",
+        "displayName": "Show overlay",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "confirmed",
+        "command": "overlay.show",
+        "target": "",
+        "value": 0.0,
+    },
+    {
+        "id": "overlay.hide",
+        "labelKey": "overlayHide",
+        "displayName": "Hide overlay",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "confirmed",
+        "command": "overlay.hide",
+        "target": "",
+        "value": 0.0,
+    },
+    {
+        "id": "section.resources.toggle",
+        "labelKey": "sectionResourcesToggle",
+        "displayName": "Collapse resources",
+        "defaultBinding": "",
+        "global": False,
+        "editable": True,
+        "status": "confirmed",
+        "command": "section.toggle",
+        "target": "resources",
+        "value": 0.0,
+    },
+    {
+        "id": "section.parameters.toggle",
+        "labelKey": "sectionParametersToggle",
+        "displayName": "Collapse multipliers",
+        "defaultBinding": "",
+        "global": False,
+        "editable": True,
+        "status": "confirmed",
+        "command": "section.toggle",
+        "target": "parameters",
+        "value": 0.0,
+    },
+    {
+        "id": "section.experimental.toggle",
+        "labelKey": "sectionExperimentalToggle",
+        "displayName": "Collapse experimental",
+        "defaultBinding": "",
+        "global": False,
+        "editable": True,
+        "status": "confirmed",
+        "command": "section.toggle",
+        "target": "experimental",
+        "value": 0.0,
+    },
+    {
+        "id": "hook.research_instant.toggle",
+        "labelKey": "researchInstantHotkey",
+        "displayName": "Toggle instant research",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "confirmed",
+        "command": "hook.toggle",
+        "target": "research_instant",
+        "value": 0.0,
+    },
+    {
+        "id": "feature.instant_build.toggle",
+        "labelKey": "instantBuildHotkey",
+        "displayName": "Toggle instant build",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "experimental",
+        "command": "feature.toggle",
+        "target": "instant_build",
+        "value": 0.0,
+    },
+    {
+        "id": "feature.instant_train.toggle",
+        "labelKey": "instantTrainHotkey",
+        "displayName": "Toggle instant train",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "experimental",
+        "command": "feature.toggle",
+        "target": "instant_train",
+        "value": 0.0,
+    },
+    {
+        "id": "feature.free_build_train.toggle",
+        "labelKey": "freeBuildTrainHotkey",
+        "displayName": "Toggle free build/train",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "experimental",
+        "command": "feature.toggle",
+        "target": "free_build_train",
+        "value": 0.0,
+    },
+    {
+        "id": "param.resource_gain_multiplier.2x",
+        "labelKey": "resourceGain2xHotkey",
+        "displayName": "Resource gain 2x",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "runtime-ready",
+        "command": "feature.param.set",
+        "target": "resource_gain_multiplier",
+        "value": 2.0,
+    },
+    {
+        "id": "param.research_speed_multiplier.2x",
+        "labelKey": "researchSpeed2xHotkey",
+        "displayName": "Research speed 2x",
+        "defaultBinding": "",
+        "global": True,
+        "editable": True,
+        "status": "runtime-ready",
+        "command": "feature.param.set",
+        "target": "research_speed_multiplier",
+        "value": 2.0,
+    },
+]
+EXPANSION_VERIFICATION_NOTES: dict[str, list[str]] = {
+    "instant_build": [
+        "Managed bridge auto-enters MissionType.Sandbox, writes SandboxCheats.immediateConstruction, then proxies the native effect on ConstructionWorkCollector.",
+        "The bridge captures/restores missionConfiguration.type and sandboxOverride when the last managed sandbox cheat is disabled.",
+        "Verify ConstructionWorkCollector reaches completion and building becomes usable.",
+    ],
+    "resource_gain_multiplier": [
+        "Managed bridge captures resource snapshots and compensates only positive deltas during feature.tick.",
+        "Verify building/training/research costs and negative deltas are not multiplied.",
+        "Cross-check worker delivery and production gains against the displayed resource values.",
+    ],
+    "free_build_train": [
+        "Managed bridge auto-enters MissionType.Sandbox, writes SandboxCheats.freeConstructionAndTrain, then proxies price effects through PriceBase blobs.",
+        "Turning the feature off or shutting down must restore sandboxOverride and every captured PriceBase blob reference.",
+        "Verify ResourcesChangeTracker.Enough, SpentCurrent, BuildResourcesCoefficients, and ArmyTrainingSystem stay in sync.",
+        "Do not publish if UI says affordable but click execution still fails.",
+    ],
+    "research_speed_multiplier": [
+        "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed from the game main thread.",
+        "Resetting the multiplier to 1x must restore the original research speed value.",
+        "Verify completeResearches is updated and unlocked tech is usable, not just progress UI.",
+    ],
+    "resource_capacity_multiplier": [
+        "Managed bridge backs up StorageBase blobs and scales capacity fields on per-entity replacement blobs.",
+        "Resetting the multiplier to 1x must restore every captured StorageBase blob reference.",
+        "Verify storage UI, actual storage acceptance, and overflow checks agree.",
+    ],
+    "instant_train": [
+        "Managed bridge auto-enters MissionType.Sandbox, writes SandboxCheats.immediateTrain, then proxies training completion through UnitTrainingProcess.",
+        "Verify unit entity spawns and queue state clears, not just progress bar.",
+    ],
+    "sandbox_mode": [
+        "Managed bridge path temporarily changes CurrentSettingsSingleton.missionConfiguration.type to Sandbox on the game main thread.",
+        "If sandboxOverride is missing, the bridge creates a minimal runtime SandboxOverride so SandboxCheats can be read by game systems.",
+        "The original mission type and sandboxOverride are captured and restored by sandbox_mode off or shutdown.",
+        "Overlay does not expose sandbox_mode as a standalone card; native sandbox cheat toggles use this path only while active and restore it when the last one is disabled.",
+        "Responses expose trainerOverride so callers can distinguish game Sandbox state from trainer overrides.",
+    ],
+    "army_population_limit": [
+        "CE/Burst: locate UpdateArmyLimitJob and related population limit writes.",
+        "Verify actual recruit/resident checks use the patched limit.",
+    ],
+    "food_consumption_multiplier": [
+        "CE/Burst: locate FoodConsumingSystem.ProcessHungryCitizensJob consumption delta.",
+        "Only reduce consumption; do not skip hunger/death event accounting.",
+    ],
+    "fast_repair": [
+        "CE/Burst: locate AutoRepairTrackSystem.AutoRepair_Per_Building_Job progress delta.",
+        "Verify repair command state and resource costs remain coherent.",
+    ],
+    "friendly_invincible": [
+        "Needs entity ownership/faction filter before any damage prevention patch.",
+        "Prefer managed/BepInEx-style semantic hook over a broad damage AOB patch.",
+    ],
+}
+
+MANAGED_RUNTIME_FEATURES: dict[str, dict[str, str]] = {
+    "sandbox_mode": {
+        "status": "experimental",
+        "externalStatus": "experimental",
+        "externalStrategy": "managed_sandbox_mode_bridge",
+        "internalStrategy": "Managed bridge temporarily sets missionConfiguration.type to Sandbox, creates a minimal sandboxOverride when absent, and restores both on shutdown.",
+    },
+    "instant_build": {
+        "status": "experimental",
+        "externalStatus": "experimental",
+        "externalStrategy": "managed_auto_sandbox_cheat_proxy",
+        "internalStrategy": "Managed bridge temporarily changes MissionType to Sandbox, writes SandboxCheats.immediateConstruction, applies the construction ECS proxy, and restores when no managed sandbox cheat remains.",
+    },
+    "instant_train": {
+        "status": "experimental",
+        "externalStatus": "experimental",
+        "externalStrategy": "managed_auto_sandbox_cheat_proxy",
+        "internalStrategy": "Managed bridge temporarily changes MissionType to Sandbox, writes SandboxCheats.immediateTrain, applies the training ECS proxy, and restores when no managed sandbox cheat remains.",
+    },
+    "free_build_train": {
+        "status": "experimental",
+        "externalStatus": "experimental",
+        "externalStrategy": "managed_auto_sandbox_cheat_proxy",
+        "internalStrategy": "Managed bridge temporarily changes MissionType to Sandbox, writes SandboxCheats.freeConstructionAndTrain, applies zero-cost PriceBase proxy blobs, and restores originals.",
+    },
+    "resource_gain_multiplier": {
+        "status": "runtime-ready",
+        "externalStatus": "runtime-ready",
+        "externalStrategy": "managed_semantic_ecs_param_bridge",
+        "internalStrategy": "Managed bridge tracks resource snapshots and writes positive-delta compensation during feature.tick.",
+    },
+    "research_speed_multiplier": {
+        "status": "runtime-ready",
+        "externalStatus": "runtime-ready",
+        "externalStrategy": "managed_semantic_ecs_param_bridge",
+        "internalStrategy": "Managed bridge writes ResearchContainerSingleton.Container.ResearchSpeed and restores the original value when reset.",
+    },
+    "resource_capacity_multiplier": {
+        "status": "runtime-ready",
+        "externalStatus": "runtime-ready",
+        "externalStrategy": "managed_semantic_ecs_param_bridge",
+        "internalStrategy": "Managed bridge replaces StorageBase capacity blobs with scaled runtime blobs and restores originals when reset.",
+    },
+}
+
+EXTRA_DLL_EXPANSIONS: list[dict[str, Any]] = [
+    {
+        "id": "sandbox_mode",
+        "labelKey": "sandboxMode",
+        "displayName": "Sandbox mode",
+        "priority": 0,
+        "status": "experimental",
+        "externalStatus": "experimental",
+        "externalStrategy": "managed_sandbox_mode_bridge",
+        "internalStrategy": "Managed bridge temporarily sets missionConfiguration.type to Sandbox, creates a minimal sandboxOverride when absent, and restores both on shutdown.",
+        "uiVisible": False,
+        "sdkClues": [
+            "Components.SingletonComponents.CurrentSettingsSingleton",
+            "ScriptableObjectDefinitions.MissionConfiguration.MissionType.Sandbox",
+            "ScriptableObjectDefinitions.ConfigOverrides.SandboxOverride",
+            "ScriptableObjectDefinitions.ConfigOverrides.SandboxCheats",
+        ],
+        "hookFeatureNames": ["sandbox_mode"],
+        "parameters": [],
+        "verificationNotes": EXPANSION_VERIFICATION_NOTES["sandbox_mode"],
+    }
+]
 
 
 def _load_features_module() -> Any:
@@ -111,22 +424,48 @@ def _hooks_to_json(features: Any) -> list[dict[str, Any]]:
 
 
 def _expansions_to_json(features: Any) -> list[dict[str, Any]]:
-    expansions = []
+    expansions = list(EXTRA_DLL_EXPANSIONS)
     for feature in features.SDK_EXPANSION_FEATURES:
-        expansions.append(
+        parameter_definition = PARAMETER_DEFINITIONS.get(feature.id)
+        parameter = (
             {
                 "id": feature.id,
-                "labelKey": feature.label_key,
-                "displayName": feature.display_name,
-                "priority": feature.priority,
-                "externalStatus": feature.external_status,
-                "externalStrategy": feature.external_strategy,
-                "internalStrategy": feature.internal_strategy,
-                "sdkClues": list(feature.sdk_clues),
-                "hookFeatureNames": list(feature.hook_feature_names),
+                "featureId": feature.id,
+                **parameter_definition,
+            }
+            if parameter_definition is not None
+            else None
+        )
+        row = {
+            "id": feature.id,
+            "labelKey": feature.label_key,
+            "displayName": feature.display_name,
+            "priority": feature.priority,
+            "status": feature.external_status,
+            "externalStatus": feature.external_status,
+            "externalStrategy": feature.external_strategy,
+            "internalStrategy": feature.internal_strategy,
+            "sdkClues": list(feature.sdk_clues),
+            "hookFeatureNames": list(feature.hook_feature_names),
+            "parameters": [parameter] if parameter is not None else [],
+            "verificationNotes": EXPANSION_VERIFICATION_NOTES.get(feature.id, []),
+        }
+        row.update(MANAGED_RUNTIME_FEATURES.get(feature.id, {}))
+        expansions.append(row)
+    return expansions
+
+
+def _parameters_to_json() -> list[dict[str, Any]]:
+    params = []
+    for feature_id, definition in PARAMETER_DEFINITIONS.items():
+        params.append(
+            {
+                "id": feature_id,
+                "featureId": feature_id,
+                **definition,
             }
         )
-    return expansions
+    return params
 
 
 def build_manifest() -> dict[str, Any]:
@@ -145,6 +484,8 @@ def build_manifest() -> dict[str, Any]:
         "hooks": _hooks_to_json(features),
         "resources": _resources_to_json(features),
         "expansions": _expansions_to_json(features),
+        "parameters": _parameters_to_json(),
+        "hotkeys": HOTKEY_DEFINITIONS,
     }
 
 
@@ -170,6 +511,15 @@ def _kind_name(kind: str) -> str:
 def _array_literal(values: list[str], width: int = 4) -> str:
     padded = values + [""] * (width - len(values))
     return "{ " + ", ".join(_cpp_string(value) for value in padded[:width]) + " }"
+
+
+def _number_array_literal(values: list[float], width: int = 8) -> str:
+    padded = values + [0.0] * (width - len(values))
+    return "{ " + ", ".join(f"{float(value):.6g}" for value in padded[:width]) + " }"
+
+
+def _bool_literal(value: bool) -> str:
+    return "true" if value else "false"
 
 
 def build_header(manifest: dict[str, Any]) -> str:
@@ -227,6 +577,66 @@ def build_header(manifest: dict[str, Any]) -> str:
             "}"
         )
 
+    expansion_rows = []
+    for feature in manifest["expansions"]:
+        expansion_rows.append(
+            "    ExpansionDefinition{"
+            f"{_cpp_string(feature['id'])}, "
+            f"{_cpp_string(feature['labelKey'])}, "
+            f"{_cpp_string(feature['displayName'])}, "
+            f"{feature['priority']}, "
+            f"{_cpp_string(feature['status'])}, "
+            f"{_cpp_string(feature['externalStatus'])}, "
+            f"{_cpp_string(feature['externalStrategy'])}, "
+            f"{_cpp_string(feature['internalStrategy'])}, "
+            f"{_array_literal(feature['sdkClues'], 8)}, "
+            f"{len(feature['sdkClues'])}u, "
+            f"{_array_literal(feature['hookFeatureNames'], 4)}, "
+            f"{len(feature['hookFeatureNames'])}u, "
+            f"{_array_literal(feature['verificationNotes'], 6)}, "
+            f"{len(feature['verificationNotes'])}u"
+            "}"
+        )
+
+    parameter_rows = []
+    for parameter in manifest["parameters"]:
+        parameter_rows.append(
+            "    FeatureParamDefinition{"
+            f"{_cpp_string(parameter['id'])}, "
+            f"{_cpp_string(parameter['featureId'])}, "
+            f"{_cpp_string(parameter['labelKey'])}, "
+            f"{_cpp_string(parameter['valueType'])}, "
+            f"{_cpp_string(parameter['control'])}, "
+            f"{float(parameter['default']):.6g}, "
+            f"{float(parameter['min']):.6g}, "
+            f"{float(parameter['max']):.6g}, "
+            f"{float(parameter['step']):.6g}, "
+            f"{_cpp_string(parameter['unit'])}, "
+            f"{_cpp_string(parameter['status'])}, "
+            f"{_number_array_literal(parameter['allowedValues'])}, "
+            f"{len(parameter['allowedValues'])}u, "
+            f"{_cpp_string(parameter['appliedWhen'])}, "
+            f"{_cpp_string(parameter['description'])}"
+            "}"
+        )
+
+    hotkey_rows = []
+    for hotkey in manifest["hotkeys"]:
+        hotkey_rows.append(
+            "    HotkeyDefinition{"
+            f"{_cpp_string(hotkey['id'])}, "
+            f"{_cpp_string(hotkey['labelKey'])}, "
+            f"{_cpp_string(hotkey['displayName'])}, "
+            f"{_cpp_string(hotkey['defaultBinding'])}, "
+            f"{_bool_literal(hotkey['global'])}, "
+            f"{_bool_literal(hotkey['editable'])}, "
+            f"{_cpp_string(hotkey['status'])}, "
+            f"{_cpp_string(hotkey['command'])}, "
+            f"{_cpp_string(hotkey['target'])}, "
+            f"{float(hotkey['value']):.6g}"
+            "}"
+        )
+
     return f"""#pragma once
 
 #include <array>
@@ -239,7 +649,7 @@ inline constexpr const wchar_t* kProcessName = {_cpp_wstring(manifest['process']
 inline constexpr const char* kProcessNameUtf8 = {_cpp_string(manifest['process']['name'])};
 inline constexpr const char* kModuleName = {_cpp_string(manifest['process']['module'])};
 inline constexpr const wchar_t* kPipePrefix = L"\\\\\\\\.\\\\pipe\\\\DiplomacyTrainerDll.";
-inline constexpr const char* kRuntimeVersion = "0.1.0";
+inline constexpr const char* kRuntimeVersion = "0.3.3";
 
 enum class FeatureKind {{
     Capture,
@@ -288,6 +698,54 @@ struct ResourceDefinition {{
     std::uint32_t constant_offset;
 }};
 
+struct ExpansionDefinition {{
+    const char* id;
+    const char* label_key;
+    const char* display_name;
+    int priority;
+    const char* status;
+    const char* external_status;
+    const char* external_strategy;
+    const char* internal_strategy;
+    std::array<const char*, 8> sdk_clues;
+    std::size_t sdk_clue_count;
+    std::array<const char*, 4> hook_feature_names;
+    std::size_t hook_feature_name_count;
+    std::array<const char*, 6> verification_notes;
+    std::size_t verification_note_count;
+}};
+
+struct FeatureParamDefinition {{
+    const char* id;
+    const char* feature_id;
+    const char* label_key;
+    const char* value_type;
+    const char* control;
+    double default_value;
+    double min_value;
+    double max_value;
+    double step;
+    const char* unit;
+    const char* status;
+    std::array<double, 8> allowed_values;
+    std::size_t allowed_value_count;
+    const char* applied_when;
+    const char* description;
+}};
+
+struct HotkeyDefinition {{
+    const char* id;
+    const char* label_key;
+    const char* display_name;
+    const char* default_binding;
+    bool global;
+    bool editable;
+    const char* status;
+    const char* command;
+    const char* target;
+    double value;
+}};
+
 inline constexpr std::array<FeatureSpec, {len(feature_rows)}> kFeatureSpecs = {{
 {",\n".join(feature_rows)}
 }};
@@ -298,6 +756,18 @@ inline constexpr std::array<HookDefinition, {len(hook_rows)}> kHookDefinitions =
 
 inline constexpr std::array<ResourceDefinition, {len(resource_rows)}> kResourceDefinitions = {{
 {",\n".join(resource_rows)}
+}};
+
+inline constexpr std::array<ExpansionDefinition, {len(expansion_rows)}> kExpansionDefinitions = {{
+{",\n".join(expansion_rows)}
+}};
+
+inline constexpr std::array<FeatureParamDefinition, {len(parameter_rows)}> kFeatureParamDefinitions = {{
+{",\n".join(parameter_rows)}
+}};
+
+inline constexpr std::array<HotkeyDefinition, {len(hotkey_rows)}> kHotkeyDefinitions = {{
+{",\n".join(hotkey_rows)}
 }};
 
 }}  // namespace diplomacy::generated

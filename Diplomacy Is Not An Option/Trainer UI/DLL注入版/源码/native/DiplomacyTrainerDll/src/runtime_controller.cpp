@@ -1,11 +1,15 @@
 #include "diplomacy/runtime_controller.h"
 
+#include <cmath>
 #include <cstring>
+#include <cctype>
+#include <limits>
 #include <sstream>
 #include <thread>
 #include <vector>
 
 #include "diplomacy/capture_hook_planner.h"
+#include "diplomacy/embedded_bridge.h"
 #include "diplomacy/feature_definition.h"
 #include "diplomacy/generated/features.hpp"
 #include "diplomacy/json_util.h"
@@ -57,6 +61,84 @@ const generated::FeatureSpec* FindFeature(std::string_view name) {
     return nullptr;
 }
 
+const generated::ExpansionDefinition* FindExpansion(std::string_view id) {
+    for (const auto& expansion : generated::kExpansionDefinitions) {
+        if (id == expansion.id) {
+            return &expansion;
+        }
+    }
+    return nullptr;
+}
+
+bool ExpansionCanEnable(const generated::ExpansionDefinition& expansion) {
+    return std::string_view(expansion.status) == "confirmed"
+        || std::string_view(expansion.status) == "runtime-ready";
+}
+
+std::string FeatureParamListForExpansion(std::string_view feature_id) {
+    std::ostringstream out;
+    out << '[';
+    std::size_t count = 0;
+    for (const auto& parameter : generated::kFeatureParamDefinitions) {
+        if (feature_id != parameter.feature_id) {
+            continue;
+        }
+        if (count++ != 0) {
+            out << ',';
+        }
+        out << "{\"id\":" << JsonString(parameter.id)
+            << ",\"labelKey\":" << JsonString(parameter.label_key)
+            << ",\"valueType\":" << JsonString(parameter.value_type)
+            << ",\"control\":" << JsonString(parameter.control)
+            << ",\"default\":" << parameter.default_value
+            << ",\"range\":{\"min\":" << parameter.min_value
+            << ",\"max\":" << parameter.max_value
+            << ",\"step\":" << parameter.step
+            << "},\"unit\":" << JsonString(parameter.unit)
+            << ",\"status\":" << JsonString(parameter.status)
+            << '}';
+    }
+    out << ']';
+    return out.str();
+}
+
+std::string ExpansionJson(const generated::ExpansionDefinition& expansion) {
+    std::ostringstream out;
+    out << "{\"id\":" << JsonString(expansion.id)
+        << ",\"labelKey\":" << JsonString(expansion.label_key)
+        << ",\"displayName\":" << JsonString(expansion.display_name)
+        << ",\"priority\":" << expansion.priority
+        << ",\"status\":" << JsonString(expansion.status)
+        << ",\"canEnable\":" << (ExpansionCanEnable(expansion) ? "true" : "false")
+        << ",\"externalStatus\":" << JsonString(expansion.external_status)
+        << ",\"externalStrategy\":" << JsonString(expansion.external_strategy)
+        << ",\"internalStrategy\":" << JsonString(expansion.internal_strategy)
+        << ",\"sdkClues\":[";
+    for (std::size_t index = 0; index < expansion.sdk_clue_count; ++index) {
+        if (index != 0) {
+            out << ',';
+        }
+        out << JsonString(expansion.sdk_clues[index]);
+    }
+    out << "],\"hookFeatureNames\":[";
+    for (std::size_t index = 0; index < expansion.hook_feature_name_count; ++index) {
+        if (index != 0) {
+            out << ',';
+        }
+        out << JsonString(expansion.hook_feature_names[index]);
+    }
+    out << "],\"parameters\":" << FeatureParamListForExpansion(expansion.id)
+        << ",\"verificationNotes\":[";
+    for (std::size_t index = 0; index < expansion.verification_note_count; ++index) {
+        if (index != 0) {
+            out << ',';
+        }
+        out << JsonString(expansion.verification_notes[index]);
+    }
+    out << "]}";
+    return out.str();
+}
+
 bool IsPhase6CaptureHook(std::string_view name) {
     return name == "init"
         || name == "wood"
@@ -72,27 +154,12 @@ bool IsResourceStateBacked(const generated::ResourceDefinition& resource) {
     return std::string_view(resource.feature_name) == "resource_state";
 }
 
-bool ExtractJsonBool(std::string_view json, std::string_view key, bool fallback) {
-    const std::string needle = "\"" + std::string(key) + "\"";
-    const std::size_t key_pos = json.find(needle);
-    if (key_pos == std::string_view::npos) {
-        return fallback;
-    }
-    const std::size_t colon = json.find(':', key_pos + needle.size());
-    if (colon == std::string_view::npos) {
-        return fallback;
-    }
-    const std::size_t value = json.find_first_not_of(" \t\r\n", colon + 1);
-    if (value == std::string_view::npos) {
-        return fallback;
-    }
-    if (json.substr(value, 4) == "true") {
-        return true;
-    }
-    if (json.substr(value, 5) == "false") {
-        return false;
-    }
-    return fallback;
+bool ContainsJsonKey(std::string_view json, std::string_view key) {
+    return json.find("\"" + std::string(key) + "\"") != std::string_view::npos;
+}
+
+std::vector<std::string> ManagedFeatureNames() {
+    return {"sandbox_mode", "instant_build", "instant_train", "free_build_train"};
 }
 
 std::vector<std::string> CaptureRegisters(const generated::FeatureSpec& feature) {
@@ -129,6 +196,77 @@ std::uint8_t* AllocateNear(std::uintptr_t target) {
     return nullptr;
 }
 
+void SkipJsonWhitespace(std::string_view json, std::size_t& pos) {
+    while (pos < json.size() && std::isspace(static_cast<unsigned char>(json[pos])) != 0) {
+        ++pos;
+    }
+}
+
+bool ParseJsonObjectKey(std::string_view json, std::size_t& pos, std::string& value) {
+    SkipJsonWhitespace(json, pos);
+    if (pos >= json.size() || json[pos] != '"') {
+        return false;
+    }
+
+    value.clear();
+    bool escaped = false;
+    for (++pos; pos < json.size(); ++pos) {
+        const char ch = json[pos];
+        if (escaped) {
+            switch (ch) {
+                case 'n':
+                    value.push_back('\n');
+                    break;
+                case 'r':
+                    value.push_back('\r');
+                    break;
+                case 't':
+                    value.push_back('\t');
+                    break;
+                default:
+                    value.push_back(ch);
+                    break;
+            }
+            escaped = false;
+            continue;
+        }
+        if (ch == '\\') {
+            escaped = true;
+            continue;
+        }
+        if (ch == '"') {
+            ++pos;
+            return true;
+        }
+        value.push_back(ch);
+    }
+    return false;
+}
+
+bool ParseJsonIntValue(std::string_view json, std::size_t& pos, std::int64_t& value) {
+    SkipJsonWhitespace(json, pos);
+    if (pos >= json.size()) {
+        return false;
+    }
+
+    bool negative = false;
+    if (json[pos] == '-') {
+        negative = true;
+        ++pos;
+    }
+    if (pos >= json.size() || std::isdigit(static_cast<unsigned char>(json[pos])) == 0) {
+        return false;
+    }
+
+    std::int64_t parsed = 0;
+    while (pos < json.size() && std::isdigit(static_cast<unsigned char>(json[pos])) != 0) {
+        parsed = parsed * 10 + (json[pos] - '0');
+        ++pos;
+    }
+    value = negative ? -parsed : parsed;
+    return true;
+}
+
 }  // namespace
 
 RuntimeController::RuntimeController()
@@ -149,6 +287,7 @@ bool RuntimeController::Start(HMODULE module, bool self_unload) {
     logger_.Info("runtime_starting");
     RefreshOverlaySnapshot();
     (void)overlay_.Start(module_);
+    ConfigureOverlayHotkeys();
     (void)ResolvePayload();
     EnableStartupCaptureHooks();
     const bool ok = ipc_.Start(BuildPipeName(pid_));
@@ -166,6 +305,7 @@ void RuntimeController::Stop() {
         return;
     }
     logger_.Info("runtime_stopped");
+    (void)RestoreManagedFeatures();
     RestoreHooks();
     resource_state_.ShutdownManagedBridgeDispatcher();
     overlay_.Stop();
@@ -212,6 +352,39 @@ std::string RuntimeController::HandleRequest(std::string_view line) {
         const auto after = static_cast<std::uint64_t>(ExtractJsonInt(line, "after", 0));
         return OkResponse(id, logger_.TailJson(after));
     }
+    if (command == "hotkey.list") {
+        return OkResponse(id, hotkeys_.ListJson());
+    }
+    if (command == "hotkey.set") {
+        const HotkeySetResult result = HotkeySetPayload(line);
+        if (!result.ok) {
+            logger_.Warn(std::string("hotkey_set_failed:") + result.message);
+            return ErrorResponse(id, HotkeyErrorCode(result.error), result.message);
+        }
+        ConfigureOverlayHotkeys();
+        logger_.Info("hotkey_set");
+        RefreshOverlaySnapshot();
+        return OkResponse(id, result.payload);
+    }
+    if (command == "hotkey.clear") {
+        const HotkeySetResult result = HotkeyClearPayload(line);
+        if (!result.ok) {
+            logger_.Warn(std::string("hotkey_clear_failed:") + result.message);
+            return ErrorResponse(id, HotkeyErrorCode(result.error), result.message);
+        }
+        ConfigureOverlayHotkeys();
+        logger_.Info("hotkey_cleared");
+        RefreshOverlaySnapshot();
+        return OkResponse(id, result.payload);
+    }
+    if (command == "hotkey.trigger") {
+        const std::string payload = HotkeyTriggerPayload(line);
+        if (payload.empty()) {
+            return ErrorResponse(id, "hotkey_unsupported", "unknown or unsupported hotkey action");
+        }
+        RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
     if (command == "resolve") {
         const std::string payload = ResolvePayload();
         EnableStartupCaptureHooks();
@@ -234,6 +407,122 @@ std::string RuntimeController::HandleRequest(std::string_view line) {
         RefreshOverlaySnapshot();
         return OkResponse(id, payload);
     }
+    if (command == "feature.param.get") {
+        const std::string payload = FeatureParamGetPayload(line);
+        if (payload.empty()) {
+            return ErrorResponse(id, "invalid_request", "unknown feature parameter");
+        }
+        return OkResponse(id, payload);
+    }
+    if (command == "feature.param.set") {
+        const FeatureParamSetResult result = FeatureParamSetPayload(line);
+        if (!result.ok) {
+            logger_.Warn(std::string("feature_param_rejected:") + result.message);
+            const char* code = result.error == FeatureParamError::OutOfRange ? "write_rejected" : "invalid_request";
+            return ErrorResponse(id, code, result.message);
+        }
+        if (result.applied) {
+            logger_.Info(std::string("feature_param_set:") + result.message);
+        } else {
+            logger_.Warn(std::string("feature_param_set_inactive:") + result.message);
+        }
+        RefreshOverlaySnapshot();
+        return OkResponse(id, result.payload);
+    }
+    if (command == "feature.tick") {
+        const std::string payload = FeatureTickPayload();
+        if (payload.empty()) {
+            return ErrorResponse(id, "managed_feature_unavailable", "Managed feature bridge is not available");
+        }
+        RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
+    if (command == "sponsor.status") {
+        return OkResponse(id, SponsorStatusPayload());
+    }
+    if (command == "sponsor.activate") {
+        const std::string payload = SponsorActivatePayload(line);
+        if (!ExtractJsonBool(payload, "active", false)) {
+            return ErrorResponse(id, "sponsor_activation_failed", ExtractJsonString(payload, "message"));
+        }
+        logger_.Info("sponsor_access_activated");
+        RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
+    if (command == "unit.current") {
+        if (!HasSponsorAccess()) {
+            return ErrorResponse(id, "sponsor_required", "Unit Editor requires sponsor access");
+        }
+        const std::string payload = UnitCurrentPayload();
+        if (payload.empty()) {
+            return ErrorResponse(id, "managed_feature_unavailable", "Managed unit editor bridge is not available");
+        }
+        return OkResponse(id, payload);
+    }
+    if (command == "unit.set") {
+        if (!HasSponsorAccess()) {
+            return ErrorResponse(id, "sponsor_required", "Unit Editor requires sponsor access");
+        }
+        const std::string payload = UnitSetPayload(line);
+        if (payload.empty()) {
+            return ErrorResponse(id, "invalid_request", "unit.set requires payload.fieldId and numeric payload.value");
+        }
+        RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
+    if (command == "feature.verify") {
+        const std::string payload = FeatureVerifyPayload(line);
+        if (payload.empty()) {
+            return ErrorResponse(id, "invalid_request", "unknown feature");
+        }
+        logger_.Info("feature_verify_requested");
+        return OkResponse(id, payload);
+    }
+    if (command == "feature.state") {
+        const std::string_view payload_object = ExtractJsonObject(line, "payload");
+        std::string name = ExtractJsonString(payload_object, "id");
+        if (name.empty()) {
+            name = ExtractJsonString(payload_object, "name");
+        }
+        if (!name.empty() && !IsManagedFeatureSupported(name)) {
+            return ErrorResponse(id, "invalid_request", "feature.state supports managed semantic ECS features only");
+        }
+        const std::string payload = FeatureStatePayload(line);
+        if (payload.empty()) {
+            return ErrorResponse(id, "managed_feature_unavailable", "Managed feature bridge is not available");
+        }
+        RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
+    if (command == "feature.set") {
+        const std::string_view payload_object = ExtractJsonObject(line, "payload");
+        std::string name = ExtractJsonString(payload_object, "id");
+        if (name.empty()) {
+            name = ExtractJsonString(payload_object, "name");
+        }
+        if (name.empty()) {
+            return ErrorResponse(id, "invalid_request", "feature.set requires payload.id");
+        }
+        if (!IsManagedFeatureSupported(name)) {
+            return ErrorResponse(id, "phase_gate_locked", "feature.set currently supports managed semantic ECS features only");
+        }
+        if (!ContainsJsonKey(payload_object, "enabled")) {
+            return ErrorResponse(id, "invalid_request", "feature.set requires boolean payload.enabled");
+        }
+        const std::string payload = FeatureSetPayload(line);
+        if (payload.empty()) {
+            return ErrorResponse(id, "managed_feature_unavailable", "Managed feature bridge is not available");
+        }
+        const bool applied = ExtractJsonBool(payload, "applied", false);
+        const std::string reason = ExtractJsonString(payload, "reason");
+        if (applied) {
+            logger_.Info(std::string("managed_feature_set:") + name);
+        } else {
+            logger_.Warn(std::string("managed_feature_not_applied:") + name + ":" + reason);
+        }
+        RefreshOverlaySnapshot();
+        return OkResponse(id, payload);
+    }
     if (command == "resource.read") {
         const std::string payload = ResourceReadPayload(line);
         if (payload.empty()) {
@@ -243,12 +532,39 @@ std::string RuntimeController::HandleRequest(std::string_view line) {
         return OkResponse(id, payload);
     }
     if (command == "resource.write") {
-        const std::string payload = ResourceWritePayload(line);
+        const std::string_view payload_object = ExtractJsonObject(line, "payload");
+        const std::string name = ExtractJsonString(payload_object, "name");
+        if (name.empty()) {
+            return ErrorResponse(id, "invalid_request", "resource.write requires payload.name");
+        }
+        constexpr std::int64_t missing_value = std::numeric_limits<std::int64_t>::min();
+        const std::int64_t requested_value = ExtractJsonInt(payload_object, "value", missing_value);
+        if (requested_value == missing_value) {
+            return ErrorResponse(id, "invalid_request", "resource.write requires numeric payload.value");
+        }
+        if (requested_value < std::numeric_limits<std::int32_t>::min()
+            || requested_value > std::numeric_limits<std::int32_t>::max()) {
+            return ErrorResponse(id, "write_rejected", "resource.write value is outside int32 range");
+        }
+        const std::string payload = WriteResourceValue(name, static_cast<std::int32_t>(requested_value));
         if (payload.empty()) {
             return ErrorResponse(id, "resource_state_unresolved", "Resource capture slots are not available yet");
         }
         RefreshOverlaySnapshot();
         return OkResponse(id, payload);
+    }
+    if (command == "resource.batchWrite") {
+        const ResourceBatchResult result = ResourceBatchWritePayload(line);
+        if (!result.ok) {
+            logger_.Warn(std::string("resource_batch_rejected:") + result.message);
+            return ErrorResponse(id, result.error_code, result.message);
+        }
+        logger_.Info(std::string("resource_batch_write:")
+            + std::to_string(result.applied)
+            + "/"
+            + std::to_string(result.applied + result.failed));
+        RefreshOverlaySnapshot();
+        return OkResponse(id, result.payload);
     }
     if (command == "debug.resource.probe") {
         const std::string payload = DebugResourcePayload(line, false);
@@ -266,10 +582,14 @@ std::string RuntimeController::HandleRequest(std::string_view line) {
     }
     if (command == "shutdown") {
         logger_.Info("shutdown_command_accepted");
+        const std::string managed_restore = RestoreManagedFeatures();
         RestoreHooks();
         overlay_.Hide();
         ScheduleShutdown();
-        return OkResponse(id, "{\"restored\":true,\"active\":" + ActiveHookMapJson() + "}");
+        return OkResponse(id, "{\"restored\":true,\"active\":" + ActiveHookMapJson()
+            + ",\"managedFeatures\":" + ManagedFeatureMapJson()
+            + ",\"managedRestore\":" + (managed_restore.empty() ? "null" : managed_restore)
+            + "}");
     }
     return ErrorResponse(id, "invalid_request", "unknown command: " + command);
 }
@@ -310,6 +630,8 @@ std::string RuntimeController::HealthPayload() const {
     std::ostringstream out;
     out << "{\"runtime\":\"dll\",\"pid\":" << pid_
         << ",\"version\":" << JsonString(generated::kRuntimeVersion)
+        << ",\"packageMode\":\"minimal_embedded_bridge\""
+        << ",\"bridgeAssembly\":" << JsonString(kManagedBridgeAssemblyName)
         << ",\"pipe\":" << JsonString(WideToUtf8(PipeName()))
         << '}';
     return out.str();
@@ -326,8 +648,19 @@ std::string RuntimeController::StatusPayload() const {
         + ResolvedMapJson()
         + ",\"active\":"
         + ActiveHookMapJson()
+        + ",\"managedFeatures\":"
+        + ManagedFeatureMapJson()
         + ",\"resourceStateReady\":"
         + (resource_state_.HasAnyCapture() ? "true" : "false")
+        + ",\"featureParams\":"
+        + feature_params_.StatusJson()
+        + ",\"hotkeys\":"
+        + hotkeys_.ListJson()
+        + ",\"bridge\":"
+        + EmbeddedManagedBridgeStatusJson()
+        + ",\"sponsor\":"
+        + SponsorStatusPayload()
+        + ",\"package\":{\"mode\":\"minimal_embedded_bridge\",\"sizeLimitBytes\":52428800}"
         + ",\"phase\":\"resolver_ready\"}";
 }
 
@@ -400,13 +733,30 @@ std::string RuntimeController::ActiveHookMapJson() const {
     return out.str();
 }
 
+std::string RuntimeController::ManagedFeatureMapJson() const {
+    std::ostringstream out;
+    out << '{';
+    const auto names = ManagedFeatureNames();
+    for (std::size_t index = 0; index < names.size(); ++index) {
+        if (index != 0) {
+            out << ',';
+        }
+        const auto found = managed_features_.find(names[index]);
+        const bool active = found != managed_features_.end() && found->second;
+        out << JsonString(names[index]) << ':' << (active ? "true" : "false");
+    }
+    out << '}';
+    return out.str();
+}
+
 std::string RuntimeController::OverlaySnapshotText() const {
     std::ostringstream out;
     out << "Diplomacy Trainer DLL - Phase 10 Overlay\n"
-        << "F10: show/hide | Mode: interactive\n"
+        << "F10: show/hide | Mode: interactive | Package: minimal\n"
         << "PID: " << pid_ << "\n"
         << "Pipe: " << WideToUtf8(PipeName()) << "\n"
         << "Module: " << (module_loaded_ ? "loaded" : "not loaded") << " (" << generated::kModuleName << ")\n"
+        << "Hotkeys: " << hotkeys_.ListJson() << "\n"
         << "Resolved: " << resolved_.size() << "/" << generated::kFeatureSpecs.size() << "\n"
         << "Hooks:";
     for (const auto& hook : generated::kHookDefinitions) {
@@ -428,8 +778,44 @@ std::string RuntimeController::OverlaySnapshotText() const {
         out << " " << resource.id << "=" << (value.ok ? std::to_string(value.value) : "-");
     }
     out << "\nResourceState: " << (resource_state_.HasAnyCapture() ? "ready" : "waiting for capture hooks")
-        << "\nOverlay accepts resource value input; writes apply immediately.";
+        << "\nParams:";
+    for (const auto& parameter : generated::kFeatureParamDefinitions) {
+        out << " " << parameter.id << "=" << feature_params_.Value(parameter.id);
+    }
+    out << "\nParamStates:";
+    for (const auto& parameter : generated::kFeatureParamDefinitions) {
+        out << " " << parameter.id << "=" << parameter.status;
+    }
+    out << "\nManagedFeatures:";
+    for (const auto& name : ManagedFeatureNames()) {
+        const auto found = managed_features_.find(name);
+        out << " " << name << "=" << (found != managed_features_.end() && found->second ? "ON" : "off");
+    }
+    out << "\nBridge: " << kManagedBridgeAssemblyName
+        << "\nFeature parameters apply through the managed semantic ECS bridge when that bridge is available."
+        << "\nOverlay accepts resource value input; Apply writes one resource, Apply all writes ready resources.";
     return out.str();
+}
+
+std::string RuntimeController::SponsorStatusPayload() const {
+    return sponsor_activation_.StatusJson();
+}
+
+std::string RuntimeController::SponsorActivatePayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    const std::string activation_key = ExtractJsonString(payload, "activationKey");
+    const SponsorActivationState state = sponsor_activation_.Activate(activation_key);
+    std::string json = "{\"machineCode\":" + JsonString(state.machine_code)
+        + ",\"active\":" + (state.active ? "true" : "false")
+        + ",\"issuer\":" + JsonString(state.issuer)
+        + ",\"message\":" + JsonString(state.message)
+        + ",\"expiresAtUtc\":";
+    json += state.expires_at_utc.empty() ? "null" : JsonString(state.expires_at_utc);
+    return json + "}";
+}
+
+bool RuntimeController::HasSponsorAccess() const {
+    return sponsor_activation_.GetCurrentState().active;
 }
 
 void RuntimeController::RefreshOverlaySnapshot() {
@@ -571,6 +957,132 @@ std::string RuntimeController::ResourceWritePayload(std::string_view line) {
     return WriteResourceValue(name, value);
 }
 
+RuntimeController::ResourceBatchResult RuntimeController::ResourceBatchWritePayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    const std::string_view resources = ExtractJsonObject(payload, "resources");
+    if (resources.empty()) {
+        return {false, "invalid_request", "resource.batchWrite requires payload.resources object"};
+    }
+
+    std::vector<ResourceBatchItem> items;
+    std::size_t pos = 0;
+    SkipJsonWhitespace(resources, pos);
+    if (pos >= resources.size() || resources[pos] != '{') {
+        return {false, "invalid_request", "payload.resources must be an object"};
+    }
+    ++pos;
+
+    while (true) {
+        SkipJsonWhitespace(resources, pos);
+        if (pos < resources.size() && resources[pos] == '}') {
+            ++pos;
+            break;
+        }
+
+        std::string name;
+        if (!ParseJsonObjectKey(resources, pos, name)) {
+            return {false, "invalid_request", "payload.resources keys must be resource names"};
+        }
+
+        SkipJsonWhitespace(resources, pos);
+        if (pos >= resources.size() || resources[pos] != ':') {
+            return {false, "invalid_request", "payload.resources must map resource names to integer values"};
+        }
+        ++pos;
+
+        const auto* resource = FindResource(name);
+        if (resource == nullptr) {
+            return {false, "invalid_request", "unknown resource in payload.resources: " + name};
+        }
+        for (const auto& item : items) {
+            if (item.name == name) {
+                return {false, "invalid_request", "duplicate resource in payload.resources: " + name};
+            }
+        }
+
+        std::int64_t requested_value = 0;
+        if (!ParseJsonIntValue(resources, pos, requested_value)) {
+            return {false, "invalid_request", "payload.resources values must be integers"};
+        }
+        if (requested_value < std::numeric_limits<std::int32_t>::min()
+            || requested_value > std::numeric_limits<std::int32_t>::max()) {
+            return {false, "write_rejected", "resource.batchWrite value is outside int32 range: " + name};
+        }
+
+        SkipJsonWhitespace(resources, pos);
+        if (pos >= resources.size()) {
+            return {false, "invalid_request", "payload.resources object is not closed"};
+        }
+        items.push_back({name, static_cast<std::int32_t>(requested_value)});
+
+        if (resources[pos] == ',') {
+            ++pos;
+            continue;
+        }
+        if (resources[pos] == '}') {
+            ++pos;
+            break;
+        }
+        return {false, "invalid_request", "payload.resources values must be integers"};
+    }
+
+    SkipJsonWhitespace(resources, pos);
+    if (pos != resources.size()) {
+        return {false, "invalid_request", "payload.resources must be a flat resource object"};
+    }
+    if (items.empty()) {
+        return {false, "invalid_request", "resource.batchWrite requires at least one resource"};
+    }
+
+    return WriteResourceBatchValues(items);
+}
+
+RuntimeController::ResourceBatchResult RuntimeController::WriteResourceBatchValues(const std::vector<ResourceBatchItem>& items) {
+    if (items.empty()) {
+        return {false, "invalid_request", "resource batch is empty"};
+    }
+
+    ResourceBatchResult result;
+    result.ok = true;
+    std::ostringstream out;
+    out << "{\"requested\":" << items.size()
+        << ",\"results\":[";
+
+    for (std::size_t index = 0; index < items.size(); ++index) {
+        if (index != 0) {
+            out << ',';
+        }
+
+        const auto& item = items[index];
+        const std::string payload = WriteResourceValue(item.name, item.value);
+        if (payload.empty()) {
+            ++result.failed;
+            logger_.Warn(std::string("resource_batch_write_failed:") + item.name);
+            out << "{\"name\":" << JsonString(item.name)
+                << ",\"ok\":false,\"error\":\"resource_state_unresolved\"}";
+            continue;
+        }
+
+        ++result.applied;
+        out << "{\"name\":" << JsonString(item.name)
+            << ",\"ok\":true,\"result\":" << payload << "}";
+    }
+
+    const bool complete = result.failed == 0;
+    const bool partial = result.applied != 0 && result.failed != 0;
+    result.message = complete
+        ? ("batch applied " + std::to_string(result.applied) + " resources")
+        : ("batch applied " + std::to_string(result.applied) + "/" + std::to_string(items.size()) + " resources");
+    out << "],\"applied\":" << result.applied
+        << ",\"failed\":" << result.failed
+        << ",\"complete\":" << (complete ? "true" : "false")
+        << ",\"partial\":" << (partial ? "true" : "false")
+        << ",\"message\":" << JsonString(result.message)
+        << "}";
+    result.payload = out.str();
+    return result;
+}
+
 std::string RuntimeController::DebugResourcePayload(std::string_view line, bool write) {
     const std::string name = ExtractJsonString(line, "name");
     const auto value = static_cast<std::int32_t>(ExtractJsonInt(line, "value", 0));
@@ -580,6 +1092,291 @@ std::string RuntimeController::DebugResourcePayload(std::string_view line, bool 
             + (name.empty() ? "all" : name));
     }
     return payload;
+}
+
+std::string RuntimeController::FeatureParamGetPayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    const std::string param_id = ExtractJsonString(payload, "id");
+    if (param_id.empty()) {
+        return feature_params_.GetAll();
+    }
+    return feature_params_.Get(param_id);
+}
+
+FeatureParamSetResult RuntimeController::FeatureParamSetPayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    const std::string param_id = ExtractJsonString(payload, "id");
+    if (param_id.empty()) {
+        return {false, FeatureParamError::UnknownParam, {}, "feature.param.set requires payload.id", false};
+    }
+    double value = ExtractJsonDouble(payload, "value", std::numeric_limits<double>::quiet_NaN());
+    if (std::isnan(value)) {
+        value = ExtractJsonDouble(payload, "multiplier", std::numeric_limits<double>::quiet_NaN());
+    }
+    if (std::isnan(value)) {
+        return {false, FeatureParamError::UnknownParam, {}, "feature.param.set requires numeric payload.value or payload.multiplier", false};
+    }
+    return SetFeatureParamState(param_id, value);
+}
+
+FeatureParamSetResult RuntimeController::SetFeatureParamState(const std::string& param_id, double value) {
+    FeatureParamSetResult result = feature_params_.Set(param_id, value);
+    if (!result.ok) {
+        return result;
+    }
+
+    const std::string managed = resource_state_.SetManagedParam(param_id, value);
+    if (!managed.empty()) {
+        feature_params_.ApplyManagedResult(param_id, managed);
+    }
+    if (!managed.empty() && ExtractJsonBool(managed, "ok", false)) {
+        result.applied = ExtractJsonBool(managed, "applied", result.applied);
+        const std::string reason = ExtractJsonString(managed, "reason");
+        result.message = param_id + " set to " + std::to_string(value) + "x (runtime "
+            + (reason.empty() ? "applied" : reason) + ")";
+    } else {
+        result.applied = false;
+        result.message = param_id + " set to " + std::to_string(value) + "x (managed bridge unavailable)";
+    }
+    result.payload = feature_params_.Get(param_id);
+    return result;
+}
+
+std::string RuntimeController::FeatureVerifyPayload(std::string_view line) const {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    std::string feature_id = ExtractJsonString(payload, "id");
+    if (feature_id.empty()) {
+        feature_id = ExtractJsonString(payload, "name");
+    }
+    if (feature_id.empty()) {
+        std::ostringstream out;
+        out << "{\"features\":[";
+        for (std::size_t index = 0; index < generated::kExpansionDefinitions.size(); ++index) {
+            if (index != 0) {
+                out << ',';
+            }
+            out << ExpansionJson(generated::kExpansionDefinitions[index]);
+        }
+        out << "]}";
+        return out.str();
+    }
+
+    const auto* expansion = FindExpansion(feature_id);
+    if (expansion == nullptr) {
+        return {};
+    }
+    return ExpansionJson(*expansion);
+}
+
+std::string RuntimeController::FeatureStatePayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    std::string feature_id = ExtractJsonString(payload, "id");
+    if (feature_id.empty()) {
+        feature_id = ExtractJsonString(payload, "name");
+    }
+    if (!feature_id.empty()) {
+        const std::string state = resource_state_.ManagedFeatureState(feature_id);
+        if (state.empty() || !ExtractJsonBool(state, "ok", false)) {
+            return {};
+        }
+        managed_features_[feature_id] = ExtractJsonBool(state, "enabled", false);
+        return state;
+    }
+
+    std::ostringstream out;
+    out << "{\"features\":[";
+    const auto names = ManagedFeatureNames();
+    for (std::size_t index = 0; index < names.size(); ++index) {
+        const std::string state = resource_state_.ManagedFeatureState(names[index]);
+        if (state.empty() || !ExtractJsonBool(state, "ok", false)) {
+            return {};
+        }
+        managed_features_[names[index]] = ExtractJsonBool(state, "enabled", false);
+        if (index != 0) {
+            out << ',';
+        }
+        out << state;
+    }
+    out << "]}";
+    return out.str();
+}
+
+std::string RuntimeController::FeatureSetPayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    std::string feature_id = ExtractJsonString(payload, "id");
+    if (feature_id.empty()) {
+        feature_id = ExtractJsonString(payload, "name");
+    }
+    if (feature_id.empty() || !IsManagedFeatureSupported(feature_id)) {
+        return {};
+    }
+    const bool enabled = ExtractJsonBool(payload, "enabled", false);
+    return SetManagedFeatureState(feature_id, enabled);
+}
+
+std::string RuntimeController::FeatureTickPayload() {
+    return resource_state_.TickManagedFeatures();
+}
+
+std::string RuntimeController::UnitCurrentPayload() {
+    return resource_state_.CurrentUnitState();
+}
+
+std::string RuntimeController::UnitSetPayload(std::string_view line) {
+    const std::string_view payload_object = ExtractJsonObject(line, "payload");
+    constexpr std::int64_t missing = std::numeric_limits<std::int64_t>::min();
+    std::int64_t field = ExtractJsonInt(payload_object, "fieldId", missing);
+    if (field == missing) {
+        field = ExtractJsonInt(payload_object, "id", missing);
+    }
+    if (field == missing || field < std::numeric_limits<std::int32_t>::min() || field > std::numeric_limits<std::int32_t>::max()) {
+        return {};
+    }
+    double value = ExtractJsonDouble(payload_object, "value", std::numeric_limits<double>::quiet_NaN());
+    if (std::isnan(value)) {
+        value = ExtractJsonDouble(payload_object, "scaledValue", std::numeric_limits<double>::quiet_NaN());
+    }
+    if (std::isnan(value)) {
+        return {};
+    }
+    return resource_state_.SetCurrentUnitField(static_cast<std::int32_t>(field), value);
+}
+
+HotkeySetResult RuntimeController::HotkeySetPayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    std::string action_id = ExtractJsonString(payload, "id");
+    if (action_id.empty()) {
+        action_id = ExtractJsonString(payload, "action");
+    }
+    if (action_id.empty()) {
+        return {false, HotkeyError::UnknownAction, {}, "hotkey.set requires payload.id"};
+    }
+    const std::string binding = ExtractJsonString(payload, "binding");
+    if (binding.empty()) {
+        return {false, HotkeyError::UnsupportedBinding, {}, "hotkey.set requires payload.binding"};
+    }
+    return hotkeys_.Set(action_id, binding);
+}
+
+HotkeySetResult RuntimeController::HotkeyClearPayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    std::string action_id = ExtractJsonString(payload, "id");
+    if (action_id.empty()) {
+        action_id = ExtractJsonString(payload, "action");
+    }
+    if (action_id.empty()) {
+        return {false, HotkeyError::UnknownAction, {}, "hotkey.clear requires payload.id"};
+    }
+    return hotkeys_.Clear(action_id);
+}
+
+std::string RuntimeController::HotkeyTriggerPayload(std::string_view line) {
+    const std::string_view payload = ExtractJsonObject(line, "payload");
+    std::string action_id = ExtractJsonString(payload, "id");
+    if (action_id.empty()) {
+        action_id = ExtractJsonString(payload, "action");
+    }
+    if (action_id.empty()) {
+        action_id = ExtractJsonString(line, "action");
+    }
+    std::string message;
+    if (action_id.empty() || !TriggerHotkeyAction(action_id, message)) {
+        return {};
+    }
+    logger_.Info(std::string("hotkey_triggered:") + action_id);
+    return "{\"id\":" + JsonString(action_id)
+        + ",\"triggered\":true,\"message\":" + JsonString(message)
+        + "}";
+}
+
+std::string RuntimeController::SetManagedFeatureState(const std::string& name, bool enabled) {
+    const std::string state = resource_state_.SetManagedFeature(name, enabled);
+    if (state.empty() || !ExtractJsonBool(state, "ok", false)) {
+        return {};
+    }
+    managed_features_[name] = ExtractJsonBool(state, "enabled", false);
+    return state;
+}
+
+bool RuntimeController::TriggerHotkeyAction(std::string_view action_id, std::string& message) {
+    const HotkeyBinding* binding = hotkeys_.Find(action_id);
+    if (binding == nullptr) {
+        message = "unknown hotkey action";
+        return false;
+    }
+
+    if (binding->command == "overlay.toggle") {
+        overlay_.Toggle();
+        message = "overlay toggled";
+        return true;
+    }
+    if (binding->command == "overlay.show") {
+        overlay_.Show();
+        message = "overlay shown";
+        return true;
+    }
+    if (binding->command == "overlay.hide") {
+        overlay_.Hide();
+        message = "overlay hidden";
+        return true;
+    }
+    if (binding->command == "section.toggle") {
+        overlay_.ToggleSection(binding->target);
+        message = binding->target + " section toggled";
+        return true;
+    }
+    if (binding->command == "hook.toggle") {
+        const bool active = hook_manager_.IsActive(binding->target);
+        const std::string payload = SetHookActive(binding->target, !active);
+        if (payload.empty()) {
+            message = binding->target + " hook is not ready";
+            return false;
+        }
+        message = binding->target + (active ? " disabled" : " enabled");
+        return true;
+    }
+    if (binding->command == "feature.toggle") {
+        const auto found = managed_features_.find(binding->target);
+        const bool active = found != managed_features_.end() && found->second;
+        const std::string payload = SetManagedFeatureState(binding->target, !active);
+        if (payload.empty() || !ExtractJsonBool(payload, "applied", false)) {
+            message = binding->target + " managed feature is not available";
+            return false;
+        }
+        message = binding->target + (active ? " disabled" : " enabled");
+        return true;
+    }
+    if (binding->command == "feature.param.set") {
+        const FeatureParamSetResult result = SetFeatureParamState(binding->target, binding->value);
+        message = result.message;
+        return result.ok;
+    }
+
+    message = "unsupported hotkey action command";
+    return false;
+}
+
+void RuntimeController::ConfigureOverlayHotkeys() {
+    std::vector<OverlayHotkeyBinding> bindings;
+    for (const HotkeyBinding& binding : hotkeys_.RegisterableBindings()) {
+        bindings.push_back(OverlayHotkeyBinding{
+            binding.registration_id,
+            binding.action_id,
+            binding.binding,
+            binding.modifiers,
+            binding.key,
+        });
+    }
+    overlay_.ConfigureHotkeys(std::move(bindings));
+}
+
+bool RuntimeController::IsManagedFeatureSupported(std::string_view name) const {
+    for (const auto& feature_name : ManagedFeatureNames()) {
+        if (name == feature_name) {
+            return true;
+        }
+    }
+    return false;
 }
 
 std::string RuntimeController::WriteResourceValue(const std::string& name, std::int32_t value) {
@@ -650,8 +1447,15 @@ void RuntimeController::EnableStartupCaptureHooks() {
 OverlayActionResult RuntimeController::HandleOverlayAction(const OverlayActionRequest& request) {
     std::lock_guard lock(state_mutex_);
     if (request.command == "refresh") {
+        (void)FeatureTickPayload();
         RefreshOverlaySnapshot();
         return {true, "refreshed"};
+    }
+    if (request.command == "hotkey.trigger") {
+        std::string message;
+        const bool ok = TriggerHotkeyAction(request.name, message);
+        RefreshOverlaySnapshot();
+        return {ok, message};
     }
     if (request.command == "resource.write") {
         const std::string payload = WriteResourceValue(request.name, static_cast<std::int32_t>(request.value));
@@ -662,7 +1466,101 @@ OverlayActionResult RuntimeController::HandleOverlayAction(const OverlayActionRe
         if (payload.find("\"retained\":false") != std::string::npos) {
             return {false, request.name + " write was overwritten by the game state"};
         }
-        return {true, request.name + " set to " + std::to_string(request.value)};
+        return {true, request.name + " set to " + std::to_string(static_cast<std::int32_t>(request.value))};
+    }
+    if (request.command == "resource.batchWrite") {
+        std::vector<ResourceBatchItem> items;
+        items.reserve(request.values.size());
+        for (const auto& [name, value] : request.values) {
+            if (value < static_cast<double>(std::numeric_limits<std::int32_t>::min())
+                || value > static_cast<double>(std::numeric_limits<std::int32_t>::max())) {
+                return {false, name + " is outside int32 range"};
+            }
+            items.push_back({name, static_cast<std::int32_t>(value)});
+        }
+        const ResourceBatchResult result = WriteResourceBatchValues(items);
+        RefreshOverlaySnapshot();
+        if (!result.ok) {
+            return {false, result.message};
+        }
+        return {result.failed == 0, result.message};
+    }
+    if (request.command == "feature.param.set") {
+        const FeatureParamSetResult result = SetFeatureParamState(request.name, request.value);
+        RefreshOverlaySnapshot();
+        if (!result.ok) {
+            logger_.Warn(std::string("feature_param_rejected:") + result.message);
+            return {false, result.message};
+        }
+        if (result.applied) {
+            logger_.Info(std::string("feature_param_set:") + result.message);
+        } else {
+            logger_.Warn(std::string("feature_param_set_inactive:") + result.message);
+        }
+        return {true, result.message};
+    }
+    if (request.command == "sponsor.status") {
+        return {true, SponsorStatusPayload()};
+    }
+    if (request.command == "sponsor.activate") {
+        const SponsorActivationState state = sponsor_activation_.Activate(request.name);
+        const std::string payload = "{\"machineCode\":" + JsonString(state.machine_code)
+            + ",\"active\":" + (state.active ? "true" : "false")
+            + ",\"issuer\":" + JsonString(state.issuer)
+            + ",\"message\":" + JsonString(state.message)
+            + ",\"expiresAtUtc\":"
+            + (state.expires_at_utc.empty() ? "null" : JsonString(state.expires_at_utc))
+            + "}";
+        if (state.active) {
+            logger_.Info("sponsor_access_activated");
+        }
+        RefreshOverlaySnapshot();
+        return {state.active, payload};
+    }
+    if (request.command == "unit.current") {
+        if (!HasSponsorAccess()) {
+            return {false, "sponsor_required"};
+        }
+        const std::string payload = UnitCurrentPayload();
+        if (payload.empty() || !ExtractJsonBool(payload, "ok", false)) {
+            return {false, payload.empty() ? "unit editor bridge is not available" : payload};
+        }
+        return {true, payload};
+    }
+    if (request.command == "unit.set") {
+        if (!HasSponsorAccess()) {
+            return {false, "sponsor_required"};
+        }
+        std::int32_t field_id = 0;
+        try {
+            field_id = static_cast<std::int32_t>(std::stoi(request.name));
+        } catch (...) {
+            return {false, "invalid unit field"};
+        }
+        const std::string payload = resource_state_.SetCurrentUnitField(field_id, request.value);
+        RefreshOverlaySnapshot();
+        if (payload.empty()) {
+            return {false, "unit editor bridge is not available"};
+        }
+        const bool applied = ExtractJsonBool(payload, "applied", false);
+        const std::string reason = ExtractJsonString(payload, "reason");
+        return {applied, applied ? ("unit field applied: " + request.name) : ("unit field not applied: " + reason)};
+    }
+    if (request.command == "feature.toggle") {
+        const std::string payload = SetManagedFeatureState(request.name, request.enabled);
+        RefreshOverlaySnapshot();
+        if (payload.empty()) {
+            return {false, request.name + " managed feature bridge is not available"};
+        }
+        const bool applied = ExtractJsonBool(payload, "applied", false);
+        const bool active = ExtractJsonBool(payload, "enabled", false);
+        const std::string reason = ExtractJsonString(payload, "reason");
+        if (!applied) {
+            logger_.Warn(std::string("managed_feature_not_applied:") + request.name + ":" + reason);
+            return {false, request.name + " not applied: " + reason};
+        }
+        logger_.Info(std::string("managed_feature_set:") + request.name);
+        return {true, request.name + (active ? " enabled" : " disabled")};
     }
     if (request.command == "hook.toggle") {
         const std::string payload = SetHookActive(request.name, request.enabled);
@@ -674,12 +1572,24 @@ OverlayActionResult RuntimeController::HandleOverlayAction(const OverlayActionRe
     }
     if (request.command == "shutdown") {
         logger_.Info("overlay_shutdown_requested");
+        (void)RestoreManagedFeatures();
         RestoreHooks();
         overlay_.Hide();
         ScheduleShutdown();
         return {true, "trainer is unloading"};
     }
     return {false, "unknown overlay action"};
+}
+
+std::string RuntimeController::RestoreManagedFeatures() {
+    const std::string payload = resource_state_.RestoreManagedFeatures();
+    for (const auto& name : ManagedFeatureNames()) {
+        managed_features_[name] = false;
+    }
+    if (!payload.empty() && ExtractJsonBool(payload, "restored", false)) {
+        logger_.Info("managed_features_restored");
+    }
+    return payload;
 }
 
 void RuntimeController::RestoreHooks() {
