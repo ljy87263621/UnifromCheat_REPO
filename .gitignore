@@ -424,3 +424,15 @@ fabric.properties
 artifacts/
 /UnifromCheat_REPO.dll
 .codegraph/
+
+# Workspace-level generated DNO build caches
+/_cmake_dino_*/
+/_depcheck_dino_*/
+/dino_dll_src_link/
+/_manual_dino_build/
+/_manual_dino_release_check/
+/Diplomacy Is Not An Option/Trainer UI/DLL注入版/源码/build/
+
+# DNO SDK: keep curated README/index/notes/probe records visible, keep raw references local
+/Diplomacy Is Not An Option/Trainer UI/SDK/References/
+/Diplomacy Is Not An Option/Trainer UI/SDK/DNO.Main Decompile/源码/

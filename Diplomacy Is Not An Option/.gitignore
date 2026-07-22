@@ -1,0 +1,34 @@
+# Workspace-level generated files
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/coverage/
+
+# Local build caches
+**/build/
+**/dist/
+**/.codegraph/
+**/cmake-build-*/
+
+# Node / Tauri / Rust generated files
+**/node_modules/
+**/.vite/
+**/src-tauri/target/
+**/target/
+
+# Native / managed build outputs
+**/bin/
+**/obj/
+
+# Local SDK source/reference archives
+Trainer UI/SDK/References/
+Trainer UI/SDK/DNO.Main Decompile/源码/
+
+# Logs and temporary files
+**/*.log
+**/*.tmp
+**/*.bak
+**/*.old
