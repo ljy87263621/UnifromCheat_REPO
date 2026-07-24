@@ -1,18 +1,22 @@
 # DNO Standalone 框架采用与迁移决策
 
-**状态：** 已决策，待实施
+**状态：** 未来目标设计已冻结，当前不实施
 **适用范围：** `Diplomacy Is Not An Option`（DNO）Standalone 运行线、其随包 Native Runtime 和 DNO Adapter
 **不在范围内：** DLL 注入版既有业务功能重写、授权签发端、私钥、激活文件、卡密及卖家侧目录或流程
 
+> 本文档冻结的是 Unified Trainer Framework 可用后的目标边界，不是当前已完成的工程实现，也不是当前默认发行路径。BUG 发生前 DNO 的主维护线是 `DLL注入版`；Standalone 当时才刚开始重构为“注入 Runtime + 外部 GUI”。在 Framework 达到可用程度前，不启动新的 WinUI 生产迁移，不替换既有 DNO 回滚基线。
+
 ## 1. 决策摘要
 
-DNO 的生产 Standalone 采用统一 Standalone GUI Framework，前端技术栈为 **WinUI 3 + Windows App SDK Stable + .NET 10 LTS + C# / XAML / MVVM**。涉及目标进程、内存、注入和 Named Pipe 的本地能力由 **C++20 Native Runtime** 承担，C# 仅经受控 P/Invoke / IPC 边界调用。
+Framework 可用后，DNO 的生产 Standalone 目标采用统一 Standalone GUI Framework，前端技术栈为 **WinUI 3 + Windows App SDK Stable + .NET 10 LTS + C# / XAML / MVVM**。涉及目标进程、内存、注入和 Named Pipe 的本地能力由 **C++20 Native Runtime** 承担，C# 仅经受控 P/Invoke / IPC 边界调用。
 
 Runtime 内置于本 DNO 仓库，拥有自己的 CMake 工程，但不是独立 Git 仓库，也不从其他项目复制或引用 DLL 开发目录。DNO Adapter 是 Framework 与 DNO Runtime 之间的产品声明层：它声明产品 ID、套餐、功能到套餐的映射、DNO 文案和能力要求；它不持有签发逻辑、私钥或完整授权材料。
 
 Standalone 的发行包必须自包含所需的 GUI、Adapter、Injector、Runtime DLL、必要运行时依赖与资源。运行中的 Standalone 只从自身发行目录解析这些组件，**禁止默认或回退到 `DLL注入版/构建产物`、源码树或任何外部开发目录**。
 
-现有 Python + Qt Standalone 和 DLL-IPC 接入保留为验证基线，直至新的 WinUI Standalone 达到同等能力、集成测试和回滚门槛；本决策不删除该基线。
+现有 Python + Qt Standalone 和 DLL-IPC 接入保留为历史兼容、行为参考和回滚基线；在 Framework 可用并通过完整验收前，不把它们替换为新的生产入口。本决策不删除该基线。
+
+当前 DNO 协议继续使用既有 `sponsor.status` / `sponsor.activate` 命令。未来 Framework 的 `authorization.*` 仅作为跨游戏统一协议方向，不属于本轮实现或当前兼容契约。
 
 ## 2. 已核对的现状
 
@@ -21,7 +25,7 @@ Standalone 的发行包必须自包含所需的 GUI、Adapter、Injector、Runti
 | DNO 当前主运行线为 C++20 DLL、独立 Injector、每进程 Named Pipe IPC | Runtime 的游戏侧能力已有可验证实现 | 新 Runtime 先适配既有语义，不重新设计游戏功能 |
 | 既有协议是 UTF-8 JSON line，管道前缀为 `\\.\pipe\DiplomacyTrainerDll.<pid>` | 存在可复用的传输基础 | 保持 JSONL 请求/响应包络兼容，新增版本协商命令 |
 | Python Standalone 已能启动 Injector、连接 IPC，并调用 `definition`、`status`、资源与 Hook 命令 | UI 与运行时分离已开始形成 | 新 UI 改为 Adapter 驱动，避免继续绑定 Python 后端的发布目录假设 |
-| 当前协议已有 `sponsor.status` / `sponsor.activate` | 已有离线验证端，但响应仍偏具体实现 | 统一改为最小授权状态模型，UI 不接触验证材料和发行方细节 |
+| 当前协议已有 `sponsor.status` / `sponsor.activate` | DNO 当前授权协议基线 | Framework 后续可提出 `authorization.*` 统一抽象，但本轮不改名、不迁移 |
 | DNO DLL 发布包目前由其构建脚本产生独立的 exe/dll | 已可作为最小绿色分发参考 | 新 Standalone 将 Runtime 产物复制进自身 staging，而非引用其开发构建输出 |
 | 本仓库 `origin` 为 DNO 的 GitHub 仓库 | 远端归属正确 | 后续只在此仓库的正确 `origin` 上管理，不推送到 `UnifromCheat_REPO` |
 
@@ -141,7 +145,7 @@ Runtime 不暴露私钥、完整卡密、原始激活文件内容、卖家/管�
 | 受控功能 | `resource.read`、`feature.param.set`、`unit.set` | 每项在 Runtime 内再次做 capability、套餐和运行时状态检查 |
 | 授权 | `authorization.status`、`authorization.activate` | 新命名；迁移期可兼容映射旧 `sponsor.*`，但新 UI 只用新命令 |
 
-现有 `sponsor.status` / `sponsor.activate` 在协议过渡期保留为旧客户端兼容层。新协议必须在 `runtime.hello` 的 capability 中标记旧命令是否可用，并明确删除版本；不在 UI 内同时维护两套业务逻辑。
+现有 `sponsor.status` / `sponsor.activate` 继续作为 DNO 当前协议基线。未来若 Framework 统一授权协议，必须另行冻结兼容窗口、映射规则和删除版本；本轮不实现 `authorization.*`，也不在 UI 内维护两套业务逻辑。
 
 ### 4.4 Capability 与功能门控
 
@@ -211,6 +215,8 @@ Runtime capability 是事实来源，Adapter 是产品意图来源：
 
 ## 7. 分阶段迁移与验收门槛
 
+阶段 0 是当前唯一允许推进的阶段：冻结边界、协议基线、Adapter 责任和回滚规则。阶段 1 及以后必须等待 Unified Trainer Framework 达到可用程度，并重新确认工程入口、技术版本和发布方案后才能启动。
+
 | 阶段 | 交付物 | 验收条件 | 回滚点 |
 |---|---|---|---|
 | 0. 契约冻结 | 本文档、协议 vNext 草案、Adapter 产品/套餐/功能表 | 现有 JSONL、命令和错误码做基线快照；不改业务代码 | 仅文档，直接停止即可 |
@@ -251,7 +257,7 @@ Runtime 失败、协议协商失败、套餐不足、游戏版本不兼容和功
 
 以下事项在开始代码迁移时核对，但不阻塞本文档所作的架构决定：
 
-1. 确认 .NET 10 LTS SDK、Windows App SDK Stable 与 WinUI 模板的可重复安装/构建方案。
+1. 在 Framework 达到可用程度后，确认 .NET 10 LTS SDK、Windows App SDK Stable 与 WinUI 模板的可重复安装/构建方案。
 2. 与授权发行端核对最终的 DNO Standalone 产品 ID、套餐 ID 和生命周期字段名；仅核对公开契约，不读取签发器、私钥或用户授权文件。
 3. 将现有 IPC schema 固化为基线，并为协议 vNext 添加 `runtime.hello` 与 `authorization.*` 的 JSON schema、兼容版本和弃用时间。
 4. 确定 Runtime CMake target 的命名、产物签名/版本写入方式以及 WinUI 自包含发布策略。

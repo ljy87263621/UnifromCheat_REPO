@@ -2,13 +2,13 @@
 
 | 运行线 | 层级 | 技术选型 | 说明 |
 |---|---|---|---|
-| Standalone版 | GUI | Python + Qt（PyQt6 / PyQt5 / PySide6 兼容） | 当前按设计文档实现的独立工作台 UI，含总览、资源、Hook、研究和日志 |
+| Standalone版 | GUI | Python + Qt（PyQt6 / PyQt5 / PySide6 兼容） | 历史兼容、验证和回滚 GUI；不再作为新的生产技术路线 |
 | Standalone版 | 后端 | Python + Win32 API | 进程附加、模块查找、内存读写、远程代码洞 Hook |
 | Standalone版 | 签名解析 | Python PE/AOB 解析 | 基于 `lib_burst_generated.dll`、RVA hint、候选序号定位 |
 | Standalone版 | 配置 | JSON manifest + Python feature specs | 已有 manifest，特征表暂保留 Python 定义 |
 | Standalone版 | 本地化 | 内置中英文本表 | `zh-CN` / `en-US`，兼容旧 `zh` / `en` key |
-| Standalone版（后续生产迁移） | GUI | WinUI 3 + Windows App SDK Stable + .NET 10 LTS | 工作区长期规则指定的生产方向；当前机器仅有 .NET 8 SDK，尚未创建 WinUI 生产工程 |
-| Standalone版（后续生产迁移） | Native Core | C++20 + P/Invoke | 底层进程、内存、注入能力后续迁移目标；当前可运行后端仍为 Python Win32 API |
+| Standalone版（Framework 可用后迁移） | GUI | Unified Trainer Framework / WinUI 3 + Windows App SDK Stable + .NET 10 LTS | Framework 达到可用程度后再启动；当前不创建 DNO 专属 WinUI 生产工程 |
+| Standalone版（Framework 可用后迁移） | Native Core | C++20 + P/Invoke / IPC | 复用 DNO Native Runtime；当前不替换 DLL 注入版主维护线 |
 | DLL注入版 | 注入器 | C++20 + Win32 API | 独立 exe，负责显式选择/校验目标进程并注入 DLL |
 | DLL注入版 | DLL Runtime | C++20 Native DLL | 游戏进程内完成模块解析、AOB 匹配、Hook 安装恢复、ResourceState 解析 |
 | DLL注入版 | IPC | Named Pipe + UTF-8 JSON line | Standalone GUI 通过 `dll-ipc` backend 调用 DLL 命令 |
