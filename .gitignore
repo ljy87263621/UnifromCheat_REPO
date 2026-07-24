@@ -433,6 +433,18 @@ artifacts/
 /_manual_dino_release_check/
 /Diplomacy Is Not An Option/Trainer UI/DLL注入版/源码/build/
 
+# Independent repositories managed outside the workspace root repository
+/通用项目/Trainer UI/Unified Keygen/
+/通用项目/Trainer UI/Unified Trainer Framework/
+
+# Unified AppUI package definitions are source, not NuGet restore output
+!/通用项目/Trainer UI/Unified AppUI/源码/src/UnifiedAppUI.Domain/Packages/
+!/通用项目/Trainer UI/Unified AppUI/源码/src/UnifiedAppUI.Application/Packages/
+!/通用项目/Trainer UI/Unified AppUI/源码/src/UnifiedAppUI.Infrastructure/Packages/
+!/通用项目/Trainer UI/Unified AppUI/源码/src/UnifiedAppUI.Domain/Packages/*
+!/通用项目/Trainer UI/Unified AppUI/源码/src/UnifiedAppUI.Application/Packages/*
+!/通用项目/Trainer UI/Unified AppUI/源码/src/UnifiedAppUI.Infrastructure/Packages/*
+
 # DNO SDK: keep curated README/index/notes/probe records visible, keep raw references local
 /Diplomacy Is Not An Option/Trainer UI/SDK/References/
 /Diplomacy Is Not An Option/Trainer UI/SDK/DNO.Main Decompile/源码/

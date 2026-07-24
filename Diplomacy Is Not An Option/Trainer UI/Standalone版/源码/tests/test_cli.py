@@ -39,7 +39,7 @@ class FailingBackend:
 
 
 def test_status_json_attaches_serializes_and_detaches(monkeypatch):
-    monkeypatch.setattr(cli, "ExternalTrainerBackend", FakeBackend)
+    monkeypatch.setattr(cli, "_make_backend", lambda _kind: FakeBackend())
 
     output = cli.status_json(pid=123)
 
@@ -49,7 +49,7 @@ def test_status_json_attaches_serializes_and_detaches(monkeypatch):
 
 
 def test_status_json_reports_attach_error_as_json(monkeypatch):
-    monkeypatch.setattr(cli, "ExternalTrainerBackend", FailingBackend)
+    monkeypatch.setattr(cli, "_make_backend", lambda _kind: FailingBackend())
 
     output = cli.status_json(pid=123)
 
@@ -73,7 +73,7 @@ def test_main_exports_ct_and_exits(monkeypatch, tmp_path, capsys):
 
 
 def test_main_status_branch_prints_json(monkeypatch, capsys):
-    monkeypatch.setattr(cli, "ExternalTrainerBackend", FakeBackend)
+    monkeypatch.setattr(cli, "_make_backend", lambda _kind: FakeBackend())
     monkeypatch.setattr("sys.argv", ["dino_trainer", "--status", "--pid", "321"])
 
     assert cli.main() == 0

@@ -32,3 +32,9 @@ Trainer UI/SDK/DNO.Main Decompile/源码/
 **/*.tmp
 **/*.bak
 **/*.old
+
+# Consumer repositories must not track activation or signing material
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.p12

@@ -243,7 +243,7 @@ Unit Editor 示例：
 {"id":"sponsor-activate","command":"sponsor.activate","payload":{"activationKey":"<sponsor-key>"}}
 ```
 
-人物编辑器是当前唯一赞助高级功能；未解锁调用 `unit.current` 或 `unit.set` 会返回 `sponsor_required`。赞助验证支持两类离线 ECDSA P-256 卡：通用卡沿用 Hero Academy Trainer 兼容的 `HeroAcademyTrainer` 产品码和 `%LOCALAPPDATA%\HeroAcademyTrainer\activation.key`，已有有效授权可复用；本游戏卡使用独立 `DiplomacyTrainerDll` 产品码、公钥和 `%LOCALAPPDATA%\DiplomacyTrainer\sponsor-game.key`。两份卡可同时保存，通用卡优先；响应中的 `issuer` 为 `master` 或 `game`。任一卡都必须匹配当前 `HA-` 机器码并通过有效期校验。
+人物编辑器是当前唯一赞助高级功能；未解锁调用 `unit.current` 或 `unit.set` 会返回 `sponsor_required`。赞助验证支持两类离线 ECDSA P-256 卡：通用卡使用 `HeroAcademyTrainer` 产品码，本游戏卡使用 `DiplomacyTrainerDll` 产品码；两者均可使用 Unified Keygen v0.2.4 的 UKL2 Root -> Management -> Seller -> Customer 七段公开链，且继续兼容原有两段卡格式。UKL2 会校验固定 Root、证书权限子集、`HeroAcademyTrainer/mac/v1` 命名空间、当前 `HA-` 机器码和有限有效期；链路失败不会回退成旧卡。`HeroAcademyTrainerGame` 等其他专用产品始终拒绝。两份卡可同时保存，通用卡优先；响应中的 `issuer` 为 `master` 或 `game`。
 
 DNO 只负责上述双公钥验证与本地状态保存，不提供签发命令。所有授权签发统一在独立 Unified Keygen 中完成，DNO 源码和 Release 均不得包含签发器、私钥或实际授权码。
 

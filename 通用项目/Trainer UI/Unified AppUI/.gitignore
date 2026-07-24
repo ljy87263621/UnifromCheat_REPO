@@ -1,0 +1,19 @@
+# .NET build outputs
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+
+# Local portable state and imported trainer binaries
+Trainer/
+源码/.import-staging/
+
+# Generated release outputs
+构建产物/*
+!构建产物/.gitkeep
+
+# IDE and tooling
+.vs/
+.idea/
+

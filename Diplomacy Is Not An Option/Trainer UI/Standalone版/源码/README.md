@@ -2,10 +2,10 @@
 
 当前仓库按设计文档拆为两条运行线：
 
-- `Standalone`：现有纯 Python 独立版修改器，不依赖 Cheat Engine 运行。
-- `DLL 注入`：预留运行边界，后续复用 `common` 中的特征、manifest、本地化 key 和 UI 模型。
+- `Standalone`：独立 Qt 控制界面；默认连接已验证的 DLL 注入运行时，不依赖 Cheat Engine。
+- `DLL 注入`：原生注入、特征解析、Hook、资源读写和还原运行时；通过每进程命名管道向 Standalone 提供控制接口。
 
-第一版 Standalone 后端使用 Python + Win32 API，在目标进程中安装和 CE AA 等价的远程代码洞 Hook；地址定位使用 `lib_burst_generated.dll` 的 PE/AOB 签名、候选序号和 RVA hint。
+默认 DLL-IPC 后端复用发布包中的 `DiplomacyTrainer.exe`、`DiplomacyTrainer.dll` 和每进程命名管道。旧 Python + Win32 外部后端仍保留为兼容路线，可用 `--backend external` 显式选择。
 
 ## 目录
 
@@ -21,28 +21,35 @@ src/dino_trainer/
 ## 运行
 
 ```powershell
-D:\Environment\Python\Python313\python.exe .\run_trainer.py
+python .\run_trainer.py
 ```
 
-GUI 当前是根据设计文档实现的 Standalone 工作台界面：
+若已知游戏 PID，可避免按进程名搜索：
+
+```powershell
+python .\run_trainer.py --backend dll-ipc --pid <PID>
+```
+
+GUI 是根据设计文档实现的 Standalone 工作台界面：
 
 - 左侧导航：总览、功能、日志。
 - 顶部状态条：附加状态、PID、目标模块、模块基址。
 - 功能页：包含资源捕获、资源读写、科技/研究三个子模块。
 - 资源子模块：食物、木材、石材、铁、水晶、金币统一提供读取、写入、地址和状态。
-- 科技/研究子模块：保留“读取进度 / 瞬间研究”两种模式，所有写入仍需要显式按钮或开关触发。
+- 科技/研究子模块：保留“读取进度 / 瞬间研究”两种模式。DLL-IPC 模式中，原始外部浮点写入会禁用，由 DLL 运行时拥有对应的内存操作和还原生命周期。
 - 日志区：记录附加、解析、Hook、读写错误和成功信息。
 - 视觉调整：整体为深色控制台主题，滚动区、viewport、表格、输入框和日志都显式使用深色背景，避免 Qt 默认白底漏出。
 
 只读解析检查：
 
 ```powershell
-D:\Environment\Python\Python313\python.exe .\run_trainer.py --status
+python .\run_trainer.py --status --backend dll-ipc --pid <PID>
 ```
 
 ## 当前阶段
 
-- 外部后端：已实现进程附加、模块查找、PE/AOB 解析、远程代码洞 Hook、资源读取/写入路径。
+- DLL-IPC 后端（默认）：已实现启动既有原生注入器、连接每进程 IPC、状态/Hook/资源读写/安全还原；连接后会隐藏 DLL 的内置 Overlay，避免双控制界面。
+- 外部后端（兼容）：保留进程附加、模块查找、PE/AOB 解析、远程代码洞 Hook、资源读取/写入路径。
 - SDK 拓展：`SDK_EXPANSION_FEATURES` 已记录 1~10 个候选功能，`/definition` 会导出 `expansions`；具体路线见 `../FEATURE_EXPANSION_ROADMAP.md`。
 - GUI：已按设计文档整理为可直接操作的 Standalone 控制台；只保留聚合后的资源初始化入口，研究功能为单入口，下拉选择“读取进度 / 瞬间研究”，资源行统一为 `Read` 和 `Write`。
 - 双语：界面支持中文 / English 切换。
@@ -56,7 +63,7 @@ D:\Environment\Python\Python313\python.exe -m pytest -q
 D:\Environment\Python\Python313\python.exe -m pytest --cov=dino_trainer --cov-report=term-missing -q
 ```
 
-当前覆盖率结果：`45 passed`，总覆盖率 `80%`。其中 GUI 窗口 `91%`、GUI 状态模型 `98%`、CLI `92%`、Bridge API `77%`。
+测试套件覆盖 GUI 状态模型、CLI、Bridge API 与 DLL-IPC 适配器。真实 Win32 内存和游戏运行时路径仍须在本机游戏进程中验证。
 
 低覆盖主要集中在真实 Win32 进程内存读写和预留 DLL 注入边界；这些路径需要真实游戏进程或后续 native core 集成测试，不用无进程假测试硬覆盖。
 

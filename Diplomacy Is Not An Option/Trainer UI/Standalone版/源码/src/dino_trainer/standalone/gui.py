@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from ..common.features import FEATURE_SPECS, SDK_EXPANSION_FEATURES
 from ..localization import TRANSLATIONS
 from ..qt_compat import QT_API, QtCore, QtGui, QtWidgets
-from .backend import ExternalTrainerBackend
+from ..dll_injection.backend import DllInjectionBackend
 from .gui_model import (
     RESOURCE_CAPTURE_HOOK_KEYS,
     ConnectionState,
@@ -68,9 +68,10 @@ def _frame_shape(name: str):
 
 
 class TrainerWindow(QtWidgets.QMainWindow):
-    def __init__(self):
+    def __init__(self, backend=None, target_pid: int | None = None):
         super().__init__()
-        self.backend = ExternalTrainerBackend()
+        self.backend = backend or DllInjectionBackend()
+        self.target_pid = target_pid
         self.model = TrainerGuiModel()
         self.language = "zh-CN"
         self.active_view = "overview"
@@ -634,7 +635,7 @@ class TrainerWindow(QtWidgets.QMainWindow):
         self.model.connection_state = ConnectionState.SCANNING
         self._sync_widgets()
         try:
-            self.backend.attach()
+            self.backend.attach(pid=self.target_pid)
             self.model.add_log("ok", self.tr("attached"))
             self.refresh_status(log_resolved=True)
         except Exception as exc:
@@ -816,8 +817,10 @@ class TrainerWindow(QtWidgets.QMainWindow):
     def _update_research_controls(self) -> None:
         feature = self.research_mode.currentData() or "research_read"
         is_read_mode = feature == "research_read"
-        self.research_input.setEnabled(is_read_mode and self.research_switch.isChecked())
-        self.research_write_button.setEnabled(is_read_mode and self.research_switch.isChecked())
+        raw_write_available = getattr(self.backend, "supports_raw_research_write", True)
+        can_write = is_read_mode and self.research_switch.isChecked() and raw_write_available
+        self.research_input.setEnabled(can_write)
+        self.research_write_button.setEnabled(can_write)
 
     def _set_checkbox(self, checkbox: QtWidgets.QCheckBox, value: bool) -> None:
         checkbox.blockSignals(True)
@@ -850,9 +853,15 @@ class TrainerWindow(QtWidgets.QMainWindow):
         event.accept()
 
 
-def run_gui() -> int:
+def run_gui(backend_kind: str = "dll-ipc", pid: int | None = None) -> int:
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
-    window = TrainerWindow()
+    if backend_kind == "dll-ipc":
+        backend = DllInjectionBackend()
+    else:
+        from .backend import ExternalTrainerBackend
+
+        backend = ExternalTrainerBackend()
+    window = TrainerWindow(backend=backend, target_pid=pid)
     window.show()
     if hasattr(app, "exec"):
         return app.exec()

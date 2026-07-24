@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>UnifiedAppUI.App</RootNamespace>
+    <AssemblyName>UnifiedTrainerHub</AssemblyName>
+    <Version>0.1.5</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWinUI>true</UseWinUI>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <XamlGeneratedOutputPath>D:\Develope\BuildCache\UnifiedAppUI\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\</XamlGeneratedOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260710003" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UnifiedAppUI.Application\UnifiedAppUI.Application.csproj" />
+    <ProjectReference Include="..\UnifiedAppUI.Domain\UnifiedAppUI.Domain.csproj" />
+    <ProjectReference Include="..\UnifiedAppUI.Infrastructure\UnifiedAppUI.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- The custom ASCII XAML intermediate path keeps the WinUI compiler happy,
+       but the generated app resources must also be explicit publish inputs. -->
+  <Target Name="IncludeGeneratedWinUiResourcesInPublish" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <_GeneratedWinUiResource Include="$(TargetDir)App.xbf" />
+      <_GeneratedWinUiResource Include="$(TargetDir)MainWindow.xbf" />
+      <_GeneratedWinUiResource Include="$(TargetDir)$(AssemblyName).pri" />
+      <ResolvedFileToPublish Include="@(_GeneratedWinUiResource)" Condition="Exists('%(Identity)')">
+        <RelativePath>%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+</Project>

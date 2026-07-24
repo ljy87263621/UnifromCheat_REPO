@@ -5,6 +5,27 @@
 
 namespace diplomacy {
 
+enum class SponsorProductKind {
+    kMasterShared,
+    kGameSpecific,
+};
+
+enum class SponsorActivationScope {
+    kAllTrainers,
+    kSingleTrainer,
+};
+
+// Trusted consumer-side mapping from the Unified Keygen product registry.
+struct SponsorProductPolicy {
+    std::string_view product_code;
+    std::string_view issuer_id;
+    SponsorProductKind kind;
+    SponsorActivationScope activation_scope;
+};
+
+const SponsorProductPolicy* FindSponsorProductPolicy(std::string_view product_code);
+bool IsSponsorProductForIssuer(std::string_view product_code, std::string_view issuer_id);
+
 struct SponsorActivationState {
     std::string machine_code;
     bool active = false;

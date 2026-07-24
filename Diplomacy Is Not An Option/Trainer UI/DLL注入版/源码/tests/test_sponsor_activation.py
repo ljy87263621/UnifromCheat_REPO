@@ -20,6 +20,21 @@ ACTIVATION_H = (
     / "diplomacy"
     / "sponsor_activation.h"
 )
+UKL2_CPP = (
+    SOURCE_ROOT
+    / "native"
+    / "DiplomacyTrainerDll"
+    / "src"
+    / "ukl2_verifier.cpp"
+)
+UKL2_H = (
+    SOURCE_ROOT
+    / "native"
+    / "DiplomacyTrainerDll"
+    / "include"
+    / "diplomacy"
+    / "ukl2_verifier.h"
+)
 RUNTIME_CPP = (
     SOURCE_ROOT
     / "native"
@@ -35,6 +50,10 @@ LEGACY_KEYGEN_TEST = SOURCE_ROOT / "tests" / "test_sponsor_keygen.py"
 class SponsorActivationTests(unittest.TestCase):
     def test_activation_supports_distinct_master_and_game_issuers(self) -> None:
         text = ACTIVATION_CPP.read_text(encoding="utf-8")
+        header = ACTIVATION_H.read_text(encoding="utf-8")
+        self.assertIn("SponsorProductKind", header)
+        self.assertIn("SponsorActivationScope", header)
+        self.assertIn("FindSponsorProductPolicy", header)
         self.assertIn('kMasterIssuer', text)
         self.assertIn('"master"', text)
         self.assertIn('"HeroAcademyTrainer"', text)
@@ -53,6 +72,58 @@ class SponsorActivationTests(unittest.TestCase):
         self.assertIn('machine_code = "HA-"', text)
         self.assertIn("BCryptVerifySignature", text)
         self.assertNotIn("PRIVATE KEY", text)
+
+    def test_consumer_policy_matches_unified_keygen_registry(self) -> None:
+        text = ACTIVATION_CPP.read_text(encoding="utf-8")
+        self.assertIn('SponsorProductKind::kMasterShared', text)
+        self.assertIn('SponsorActivationScope::kAllTrainers', text)
+        self.assertIn('SponsorProductKind::kGameSpecific', text)
+        self.assertIn('SponsorActivationScope::kSingleTrainer', text)
+        self.assertIn('FindSponsorProductPolicy(product_code)', text)
+
+    def test_consumer_policy_matches_unified_keygen_v024_ukl2_contract(self) -> None:
+        text = UKL2_CPP.read_text(encoding="utf-8")
+        header = UKL2_H.read_text(encoding="utf-8")
+        self.assertIn("UKL2", header)
+        self.assertIn('"UKMC1"', text)
+        self.assertIn('"UKSC1"', text)
+        self.assertIn('"HeroAcademyTrainer/mac/v1"', text)
+        self.assertIn('"UnifiedKeygenRoot-2026-01"', text)
+        self.assertIn(
+            "573A1948FFDC6E4CA29C550826F55D352376B3CCD20CCAD6B3720A74A98CD2CB",
+            text,
+        )
+        for field in (
+            "issuerRootKeyId",
+            "subjectManagementId",
+            "maxSellerLifetimeSeconds",
+            "issuerCredentialId",
+            "subjectSellerId",
+            "maxCustomerLifetimeSeconds",
+            "licenseId",
+            "issuerCertificateId",
+            "machineCodeNamespace",
+            "issuedAtUtc",
+            "expiresAtUtc",
+        ):
+            self.assertIn(f'"{field}"', text)
+        self.assertIn("CryptImportPublicKeyInfoEx2", text)
+        self.assertIn("VerifyDomainSignature(kManagementMarker", text)
+        self.assertIn("VerifyDomainSignature(kSellerMarker", text)
+        self.assertIn("VerifyDomainSignature(kUkl2Marker", text)
+        self.assertIn("allow_permanent_customer_licenses", text)
+        self.assertNotIn("PRIVATE KEY", text)
+
+    def test_malformed_ukl2_never_enters_legacy_branch(self) -> None:
+        activation = ACTIVATION_CPP.read_text(encoding="utf-8")
+        verifier = UKL2_CPP.read_text(encoding="utf-8")
+        route = activation.index("if (IsUkl2ActivationKey(activation_key)")
+        legacy = activation.index("const std::size_t separator = key.find('.')")
+        self.assertLess(route, legacy)
+        self.assertIn("return VerifyUkl2ActivationKey(machine_code, activation_key);", activation)
+        self.assertIn("segments.size()", verifier)
+        self.assertIn("value != TrimAscii(value)", verifier)
+        self.assertIn("EncodeBase64Url(decoded) == value", verifier)
 
     def test_dno_is_verifier_only_and_uses_unified_keygen_for_issuance(self) -> None:
         readme = README.read_text(encoding="utf-8")

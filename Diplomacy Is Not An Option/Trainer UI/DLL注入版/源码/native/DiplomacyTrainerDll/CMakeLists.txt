@@ -19,6 +19,7 @@ set(DIPLOMACY_DLL_SOURCES
     src/pattern_resolver.cpp
     src/resource_state.cpp
     src/sponsor_activation.cpp
+    src/ukl2_verifier.cpp
     src/runtime_controller.cpp
     src/stub_builder.cpp
 )
@@ -112,3 +113,16 @@ target_include_directories(DiplomacyTrainerHotkeyTests PRIVATE include)
 target_compile_definitions(DiplomacyTrainerHotkeyTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 
 add_test(NAME diplomacy_hotkey_tests COMMAND DiplomacyTrainerHotkeyTests)
+
+add_executable(DiplomacyTrainerSponsorProductPolicyTests
+    tests/sponsor_product_policy_tests.cpp
+    src/sponsor_activation.cpp
+    src/ukl2_verifier.cpp
+    src/json_util.cpp
+)
+
+target_include_directories(DiplomacyTrainerSponsorProductPolicyTests PRIVATE include)
+target_compile_definitions(DiplomacyTrainerSponsorProductPolicyTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(DiplomacyTrainerSponsorProductPolicyTests PRIVATE user32 bcrypt crypt32 iphlpapi)
+
+add_test(NAME diplomacy_sponsor_product_policy_tests COMMAND DiplomacyTrainerSponsorProductPolicyTests)

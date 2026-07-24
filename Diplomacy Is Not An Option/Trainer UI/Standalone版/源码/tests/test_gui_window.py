@@ -19,7 +19,7 @@ class FakeBackend:
         self.active_hooks = {}
         self.float_writes = []
 
-    def attach(self):
+    def attach(self, pid=None):
         self.process = object()
 
     def detach(self):
@@ -59,10 +59,9 @@ def _app():
 
 
 def test_window_builds_dark_dashboard_layout(monkeypatch):
-    monkeypatch.setattr(gui, "ExternalTrainerBackend", FakeBackend)
     app = _app()
 
-    window = gui.TrainerWindow()
+    window = gui.TrainerWindow(backend=FakeBackend())
     window.show()
     app.processEvents()
 
@@ -88,9 +87,8 @@ def test_window_builds_dark_dashboard_layout(monkeypatch):
 
 
 def test_window_operations_sync_model_with_backend(monkeypatch):
-    monkeypatch.setattr(gui, "ExternalTrainerBackend", FakeBackend)
     app = _app()
-    window = gui.TrainerWindow()
+    window = gui.TrainerWindow(backend=FakeBackend())
     window.show()
     app.processEvents()
 

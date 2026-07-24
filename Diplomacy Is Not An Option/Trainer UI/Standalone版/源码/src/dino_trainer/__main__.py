@@ -4,12 +4,20 @@ import argparse
 import json
 from pathlib import Path
 
-from .standalone.backend import ExternalTrainerBackend
+from .dll_injection.backend import DllInjectionBackend
 from .ct_export import write_cheat_table
 
 
-def status_json(pid: int | None = None) -> str:
-    backend = ExternalTrainerBackend()
+def _make_backend(backend_kind: str):
+    if backend_kind == "dll-ipc":
+        return DllInjectionBackend()
+    from .standalone.backend import ExternalTrainerBackend
+
+    return ExternalTrainerBackend()
+
+
+def status_json(pid: int | None = None, backend_kind: str = "dll-ipc") -> str:
+    backend = _make_backend(backend_kind)
     try:
         try:
             backend.attach(pid=pid)
@@ -52,6 +60,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Standalone Diplomacy is Not an Option trainer.")
     parser.add_argument("--status", action="store_true", help="attach, resolve signatures, print JSON, and exit")
     parser.add_argument("--pid", type=int, default=None, help="target game PID")
+    parser.add_argument(
+        "--backend",
+        choices=("dll-ipc", "external"),
+        default="dll-ipc",
+        help="runtime backend for the GUI; dll-ipc reuses the native DLL runtime",
+    )
     parser.add_argument("--export-ct", type=Path, default=None, help="write the generated Cheat Engine table and exit")
     parser.add_argument("--bridge", action="store_true", help="start the local HTTP bridge for the Tauri UI demo")
     parser.add_argument("--bridge-port", type=int, default=8765, help="local HTTP bridge port")
@@ -69,11 +83,11 @@ def main() -> int:
         return 0
 
     if args.status:
-        print(status_json(pid=args.pid))
+        print(status_json(pid=args.pid, backend_kind=args.backend))
         return 0
     from .standalone.gui import run_gui
 
-    return run_gui()
+    return run_gui(backend_kind=args.backend, pid=args.pid)
 
 
 if __name__ == "__main__":

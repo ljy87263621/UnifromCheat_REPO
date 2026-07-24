@@ -191,7 +191,7 @@ try {
         throw "manifest export failed; see $($export.LogPath)"
     }
 
-    $managedBridge = Invoke-NativeProcess "managed-bridge-build" "dotnet" "build `"$managedBridgeProject`" -c Release -p:GameManagedDir=`"$GameManagedDir`" -o `"$managedBridgeOutput`" --nologo -nr:false" $repoRoot
+    $managedBridge = Invoke-NativeProcess "managed-bridge-build" "dotnet" "build `"$managedBridgeProject`" -c Release -p:GameManagedDir=`"$GameManagedDir`" -o `"$managedBridgeOutput`" --nologo -nr:false --disable-build-servers" $repoRoot
     $steps += $managedBridge
     if ($managedBridge.ExitCode -ne 0) {
         throw "managed bridge build failed; see $($managedBridge.LogPath)"
@@ -217,7 +217,8 @@ try {
         "DiplomacyTrainerHotkeyTests",
         "DiplomacyTrainerResourceStateTests",
         "DiplomacyTrainerResolverTests",
-        "DiplomacyTrainerHookTests"
+        "DiplomacyTrainerHookTests",
+        "DiplomacyTrainerSponsorProductPolicyTests"
     )
     $targetArgs = ($releaseTargets | ForEach-Object { "--target `"$_`"" }) -join " "
     $build = Invoke-NativeProcess "cmake-build-release" "cmake" "--build `"$asciiBuild`" --config Release $targetArgs --parallel $BuildParallelism" $repoRoot
@@ -228,7 +229,7 @@ try {
 
     $ctest = $null
     if (-not $SkipTests) {
-        $ctest = Invoke-NativeProcess "ctest-release" "ctest" "--test-dir `"$asciiBuild`" -R `"diplomacy_(feature_param|hotkey|resource_state|resolver|hook)_tests`" --output-on-failure" $repoRoot
+        $ctest = Invoke-NativeProcess "ctest-release" "ctest" "--test-dir `"$asciiBuild`" -R `"diplomacy_(feature_param|hotkey|resource_state|resolver|hook|sponsor_product_policy)_tests`" --output-on-failure" $repoRoot
         $steps += $ctest
         if ($ctest.ExitCode -ne 0) {
             throw "release CTest failed; see $($ctest.LogPath)"

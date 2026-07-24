@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unified-trainer-hub.local/schemas/manifest-v1.json",
+  "title": "Unified Trainer Hub package manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packageId", "packageVersion", "game", "variant", "runtime", "launch", "deployment", "assets"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "packageId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "packageVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$" },
+    "description": { "$ref": "#/$defs/localizedText" },
+    "game": { "$ref": "#/$defs/game" },
+    "variant": { "$ref": "#/$defs/variant" },
+    "runtime": { "$ref": "#/$defs/runtime" },
+    "entryPoint": { "$ref": "#/$defs/entryPoint" },
+    "launch": { "$ref": "#/$defs/launch" },
+    "deployment": { "$ref": "#/$defs/deployment" },
+    "assets": { "$ref": "#/$defs/assets" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "launch": {
+            "properties": {
+              "target": { "const": "trainer" }
+            },
+            "required": ["target"]
+          }
+        },
+        "required": ["launch"]
+      },
+      "then": {
+        "required": ["entryPoint"]
+      }
+    }
+  ],
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "minProperties": 1
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "processNames", "executableNames"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "processNames": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "executableNames": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "steamAppId": { "type": ["string", "null"] }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "label"],
+      "properties": {
+        "type": { "enum": ["standalone", "dll", "bepinex"] },
+        "label": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["architecture", "requiresAdmin"],
+      "properties": {
+        "architecture": { "enum": ["x64"] },
+        "requiresAdmin": { "type": "boolean" }
+      }
+    },
+    "entryPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "arguments"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "arguments": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "launch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "requiresProcesses"],
+      "properties": {
+        "target": { "enum": ["trainer", "game"] },
+        "requiresProcesses": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "files"],
+      "properties": {
+        "strategy": { "enum": ["none", "bepinex"] },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "target"],
+            "properties": {
+              "source": { "type": "string", "minLength": 1 },
+              "target": { "type": "string", "minLength": 1 },
+              "sha256": { "type": ["string", "null"], "pattern": "^[0-9A-Fa-f]{64}$" }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cover"],
+      "properties": {
+        "cover": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

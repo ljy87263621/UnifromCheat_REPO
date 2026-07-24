@@ -17,8 +17,42 @@
 #include <wincrypt.h>
 
 #include "diplomacy/json_util.h"
+#include "diplomacy/ukl2_verifier.h"
 
 namespace diplomacy {
+
+namespace {
+
+constexpr SponsorProductPolicy kMasterProductPolicy{
+    "HeroAcademyTrainer",
+    "master",
+    SponsorProductKind::kMasterShared,
+    SponsorActivationScope::kAllTrainers,
+};
+
+constexpr SponsorProductPolicy kGameProductPolicy{
+    "DiplomacyTrainerDll",
+    "game",
+    SponsorProductKind::kGameSpecific,
+    SponsorActivationScope::kSingleTrainer,
+};
+
+}  // namespace
+
+const SponsorProductPolicy* FindSponsorProductPolicy(std::string_view product_code) {
+    for (const SponsorProductPolicy* policy : {&kMasterProductPolicy, &kGameProductPolicy}) {
+        if (product_code == policy->product_code) {
+            return policy;
+        }
+    }
+    return nullptr;
+}
+
+bool IsSponsorProductForIssuer(std::string_view product_code, std::string_view issuer_id) {
+    const SponsorProductPolicy* policy = FindSponsorProductPolicy(product_code);
+    return policy != nullptr && policy->issuer_id == issuer_id;
+}
+
 namespace {
 
 constexpr std::string_view kMachineCodeNamespace = "HeroAcademyTrainer/mac/v1";
@@ -55,8 +89,7 @@ constexpr std::array<unsigned char, 64> kGamePublicKeyCoordinates = {
 
 struct SponsorIssuerConfig {
     SponsorIssuer issuer;
-    std::string_view id;
-    std::string_view product_code;
+    const SponsorProductPolicy& product_policy;
     std::wstring_view storage_directory;
     std::wstring_view storage_file_name;
     const std::array<unsigned char, 64>& public_key_coordinates;
@@ -64,8 +97,7 @@ struct SponsorIssuerConfig {
 
 const SponsorIssuerConfig kMasterIssuer{
     SponsorIssuer::kMaster,
-    "master",
-    "HeroAcademyTrainer",
+    kMasterProductPolicy,
     L"HeroAcademyTrainer",
     L"activation.key",
     kMasterPublicKeyCoordinates,
@@ -73,8 +105,7 @@ const SponsorIssuerConfig kMasterIssuer{
 
 const SponsorIssuerConfig kGameIssuer{
     SponsorIssuer::kGame,
-    "game",
-    "DiplomacyTrainerDll",
+    kGameProductPolicy,
     L"DiplomacyTrainer",
     L"sponsor-game.key",
     kGamePublicKeyCoordinates,
@@ -113,8 +144,11 @@ std::wstring LocalAppDataRoot() {
 }
 
 const SponsorIssuerConfig* FindIssuerForProductCode(std::string_view product_code) {
+    if (FindSponsorProductPolicy(product_code) == nullptr) {
+        return nullptr;
+    }
     for (const SponsorIssuerConfig* issuer : {&kMasterIssuer, &kGameIssuer}) {
-        if (product_code == issuer->product_code) {
+        if (IsSponsorProductForIssuer(product_code, issuer->product_policy.issuer_id)) {
             return issuer;
         }
     }
@@ -123,7 +157,7 @@ const SponsorIssuerConfig* FindIssuerForProductCode(std::string_view product_cod
 
 const SponsorIssuerConfig* FindIssuerById(std::string_view issuer_id) {
     for (const SponsorIssuerConfig* issuer : {&kMasterIssuer, &kGameIssuer}) {
-        if (issuer_id == issuer->id) {
+        if (issuer_id == issuer->product_policy.issuer_id) {
             return issuer;
         }
     }
@@ -587,7 +621,13 @@ SponsorActivationState InvalidState(std::string machine_code, std::string messag
 }
 
 SponsorActivationState VerifyActivationKey(std::string_view machine_code, std::string_view activation_key) {
-    const std::string key = TrimAscii(activation_key);
+    const std::string trimmed_key = TrimAscii(activation_key);
+    if (IsUkl2ActivationKey(activation_key) || IsUkl2ActivationKey(trimmed_key)) {
+        // UKL2 has its own strict envelope rules.  A failed chain must never
+        // be reinterpreted as the legacy two-segment format.
+        return VerifyUkl2ActivationKey(machine_code, activation_key);
+    }
+    const std::string& key = trimmed_key;
     if (key.empty()) {
         return InvalidState(std::string(machine_code), "Sponsor key is required");
     }
@@ -617,7 +657,9 @@ SponsorActivationState VerifyActivationKey(std::string_view machine_code, std::s
     const std::string licensed_machine_code = ExtractJsonString(payload, "machineCode");
     const std::string issued_at = ExtractJsonString(payload, "issuedAtUtc");
     const std::string expires_at = ExtractJsonString(payload, "expiresAtUtc");
-    if (product_code != issuer->product_code || !IsValidMachineCode(licensed_machine_code) || !IsValidMachineCode(machine_code)) {
+    if (product_code != issuer->product_policy.product_code
+        || !IsValidMachineCode(licensed_machine_code)
+        || !IsValidMachineCode(machine_code)) {
         return InvalidState(std::string(machine_code), "Sponsor key content is invalid");
     }
     if (licensed_machine_code != machine_code) {
@@ -644,10 +686,10 @@ SponsorActivationState VerifyActivationKey(std::string_view machine_code, std::s
             return InvalidState(std::string(machine_code), "Sponsor key has expired");
         }
         return SponsorActivationState{
-            std::string(machine_code), true, std::string(issuer->id), "Sponsor access is active", expires_at};
+            std::string(machine_code), true, std::string(issuer->product_policy.issuer_id), "Sponsor access is active", expires_at};
     }
     return SponsorActivationState{
-        std::string(machine_code), true, std::string(issuer->id), "Sponsor access is active permanently", {}};
+        std::string(machine_code), true, std::string(issuer->product_policy.issuer_id), "Sponsor access is active permanently", {}};
 }
 
 }  // namespace
@@ -702,8 +744,8 @@ SponsorActivationState SponsorActivation::Activate(std::string_view activation_k
     if (!TryGetMachineCode(machine_code, error)) {
         return InvalidState({}, error);
     }
-    const std::string normalized_key = TrimAscii(activation_key);
-    SponsorActivationState state = VerifyActivationKey(machine_code, normalized_key);
+    const std::string supplied_key(activation_key);
+    SponsorActivationState state = VerifyActivationKey(machine_code, supplied_key);
     if (!state.active) {
         return state;
     }
@@ -711,7 +753,7 @@ SponsorActivationState SponsorActivation::Activate(std::string_view activation_k
     if (issuer == nullptr) {
         return InvalidState(std::move(machine_code), "Sponsor key issuer is invalid");
     }
-    if (!WriteActivationKey(*issuer, normalized_key, error)) {
+    if (!WriteActivationKey(*issuer, TrimAscii(supplied_key), error)) {
         return InvalidState(std::move(machine_code), error);
     }
     return state;

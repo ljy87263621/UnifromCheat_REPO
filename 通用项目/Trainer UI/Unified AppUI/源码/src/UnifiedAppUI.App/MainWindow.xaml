@@ -1,0 +1,171 @@
+<Window
+    x:Class="UnifiedAppUI.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:domain="using:UnifiedAppUI.Domain.Models">
+
+    <Grid x:Name="RootGrid" Background="{StaticResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="28,20,28,18" Background="{StaticResource HeaderBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="38" Height="38" Background="{StaticResource AccentBrush}">
+                <TextBlock Text="T" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource HeaderTextBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="AppTitleText" Text="Unified Trainer Hub" FontSize="21" FontWeight="SemiBold"
+                           Foreground="{StaticResource HeaderTextBrush}" />
+                <TextBlock x:Name="AppSubtitleText" Text="LOCAL TRAINER LIBRARY" FontSize="11"
+                           Foreground="{StaticResource HeaderSecondaryTextBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                <Button x:Name="LanguageButton" Click="LanguageButton_Click" Style="{StaticResource HeaderButtonStyle}" />
+                <Button x:Name="ImportButton" Click="ImportButton_Click" Style="{StaticResource HeaderButtonStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnSpacing="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Background="{StaticResource SidebarBrush}" Padding="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="LibraryText" Text="游戏库" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{StaticResource PrimaryTextBrush}" />
+                <StackPanel Grid.Row="1" Spacing="10" Margin="0,18,0,16">
+                    <TextBox x:Name="SearchBox" PlaceholderText="搜索游戏" TextChanged="SearchBox_TextChanged"
+                             Style="{StaticResource HubTextBoxStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <CheckBox x:Name="FavoriteFilter" Content="收藏" Checked="Filter_Checked" Unchecked="Filter_Checked"
+                                  Style="{StaticResource HubCheckBoxStyle}" />
+                        <CheckBox x:Name="RecentFilter" Content="最近使用" Checked="Filter_Checked" Unchecked="Filter_Checked"
+                                  Style="{StaticResource HubCheckBoxStyle}" />
+                    </StackPanel>
+                </StackPanel>
+                <ListView x:Name="GameList" Grid.Row="2" ItemsSource="{x:Bind ViewModel.Games, Mode=OneWay}"
+                          SelectionChanged="GameList_SelectionChanged"
+                          SelectionMode="Single" IsItemClickEnabled="True" Style="{StaticResource LibraryListViewStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayName}" Padding="8,9" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <Grid Padding="36,30,42,36" RowSpacing="26" MaxWidth="1100" HorizontalAlignment="Left">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="DetailLabelText" Text="详情" FontSize="13"
+                                       Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.SelectedGameTitle, Mode=OneWay}" FontSize="30"
+                                       FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.SelectedGameDescription, Mode=OneWay}" TextWrapping="Wrap"
+                                       Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+                        <Button x:Name="FavoriteButton" Grid.Column="1" VerticalAlignment="Top" Click="FavoriteButton_Click"
+                                Style="{StaticResource SecondaryButtonStyle}" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnSpacing="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="VariantText" Text="修改器类型" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <ComboBox x:Name="VariantBox" ItemsSource="{x:Bind ViewModel.Variants, Mode=OneWay}"
+                                      DisplayMemberPath="DisplayName" SelectionChanged="VariantBox_SelectionChanged"
+                                      Style="{StaticResource HubComboBoxStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <TextBlock x:Name="VersionText" Text="版本" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <ComboBox x:Name="VersionBox" ItemsSource="{x:Bind ViewModel.Versions, Mode=OneWay}"
+                                      DisplayMemberPath="DisplayName" SelectionChanged="VersionBox_SelectionChanged"
+                                      Style="{StaticResource HubComboBoxStyle}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="2" RowSpacing="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="GamePathText" Text="游戏程序" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="GameExecutableBox" Text="{x:Bind ViewModel.GameExecutablePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Game.exe" Style="{StaticResource HubTextBoxStyle}" />
+                                <Button x:Name="ChooseGameButton" Grid.Column="1" Click="ChooseGameButton_Click"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Spacing="8">
+                            <TextBlock x:Name="GameDirectoryText" Text="游戏目录" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="GameDirectoryBox" Text="{x:Bind ViewModel.GameDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource HubTextBoxStyle}" />
+                                <Button x:Name="ChooseDirectoryButton" Grid.Column="1" Click="ChooseDirectoryButton_Click"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="3" Spacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Name="LaunchGameButton" Click="LaunchGameButton_Click"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button x:Name="LaunchTrainerButton" Click="LaunchTrainerButton_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+                            <Button x:Name="DeployButton" Click="DeployButton_Click" Visibility="Collapsed"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" TextWrapping="Wrap"
+                                   Foreground="{StaticResource SecondaryTextBrush}" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="28,10">
+            <TextBlock x:Name="PortableText" Text="便携数据：Trainer" Foreground="{StaticResource SecondaryTextBrush}" />
+        </Border>
+    </Grid>
+</Window>
