@@ -13,16 +13,31 @@ trainer GUI behavior, BepInEx plugins, or license signing.
 
 | Project | Actual path | Git root | Current baseline |
 | --- | --- | --- | --- |
-| Trainer management | `D:\Documents\Trainer` | same path | `Unified_AppUI`, `aa59415` |
+| Trainer management | `D:\Documents\Trainer` | same path | `Unified_AppUI`, `f94194c` |
 | DNO | `D:\Documents\Trainer\Diplomacy Is Not An Option` | same path | `main`, `dffff34` |
 | Unified AppUI | `D:\Documents\Trainer\通用项目\Trainer UI\Unified AppUI` | `D:\Documents\Trainer` | managed by root workspace |
 | Unified Keygen | `D:\Documents\Trainer\通用项目\Trainer UI\Unified Keygen` | same path | `main`, `0e8239d` |
 | Unified Trainer Framework | `D:\Documents\Trainer\通用项目\Trainer UI\Unified Trainer Framework` | same path | `main`, `e3efa46` |
 
-The root management repository is clean and ahead of its configured remote by
-three commits after this local handoff checkpoint. DNO and Unified Keygen were
-clean and ahead by two commits at the same checkpoint. No remote push is
-implied.
+The root management repository, DNO, and Unified Keygen are clean and their
+tracked branches are synchronized with their configured remotes as of this
+handoff. Framework is a local repository with no configured remote.
+
+## Codex Project Initialization
+
+- `Trainer_目录管理` is the management project for `D:\Documents\Trainer`.
+  It owns workspace layout, project registration notes, ignore rules, archive
+  handling, and recovery checkpoints only.
+- The usable DNO development entry is the registered
+  `DNO StandAlone版分支` project at
+  `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\Standalone版`;
+  its Git root is the parent DNO repository. The parent `Diplomacy Is Not An
+  Option` Codex listing still needs a path/entry review before it is treated
+  as a separate task entry.
+- DNO project-level instructions are initialized in the DNO repository itself,
+  so they override the root repository's management-only scope.
+- Unified AppUI remains a root-managed product directory, while Unified
+  Keygen and Unified Trainer Framework remain independent project roots.
 
 ## Ownership and Communication
 
