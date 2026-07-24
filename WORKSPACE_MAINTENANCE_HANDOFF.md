@@ -13,15 +13,17 @@ trainer GUI behavior, BepInEx plugins, or license signing.
 
 | Project | Actual path | Git root | Current baseline |
 | --- | --- | --- | --- |
-| Trainer management | `D:\Documents\Trainer` | same path | `Unified_AppUI`, `f94194c` |
-| DNO | `D:\Documents\Trainer\Diplomacy Is Not An Option` | same path | `main`, `dffff34` |
+| Trainer management | `D:\Documents\Trainer` | same path | `Unified_AppUI`, `eef1a27` plus current management-doc checkpoint |
+| DNO | `D:\Documents\Trainer\Diplomacy Is Not An Option` | same path | `main`, `da4c7aa` |
+| DNO DLL injection | `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版` | parent DNO repository | `main`, `da4c7aa` |
 | Unified AppUI | `D:\Documents\Trainer\通用项目\Trainer UI\Unified AppUI` | `D:\Documents\Trainer` | managed by root workspace |
 | Unified Keygen | `D:\Documents\Trainer\通用项目\Trainer UI\Unified Keygen` | same path | `main`, `0e8239d` |
 | Unified Trainer Framework | `D:\Documents\Trainer\通用项目\Trainer UI\Unified Trainer Framework` | same path | `main`, `e3efa46` |
 
-The root management repository, DNO, and Unified Keygen are clean and their
-tracked branches are synchronized with their configured remotes as of this
-handoff. Framework is a local repository with no configured remote.
+The root management repository and DNO are clean after their documentation
+checkpoints, and their tracked branches are synchronized with their configured
+remotes as of this handoff. Framework is a local repository with no configured
+remote.
 
 ## Codex Project Initialization
 
@@ -36,6 +38,10 @@ handoff. Framework is a local repository with no configured remote.
   as a separate task entry.
 - DNO project-level instructions are initialized in the DNO repository itself,
   so they override the root repository's management-only scope.
+- The `DNO DLL分支` entry is initialized at
+  `D:\Documents\Trainer\Diplomacy Is Not An Option\Trainer UI\DLL注入版`.
+  Its branch-level `AGENTS.md` and `README.md` define the DLL Injector, Native
+  Runtime, Hook/recovery, IPC, managed bridge, tests, and release ownership.
 - Unified AppUI remains a root-managed product directory, while Unified
   Keygen and Unified Trainer Framework remain independent project roots.
 
@@ -94,6 +100,7 @@ entrypoints.
 
 - DNO: `Diplomacy Is Not An Option\Trainer UI\PROJECT_ROADMAP.md`
 - DNO boundaries: `Diplomacy Is Not An Option\Trainer UI\PROJECT_BOUNDARY_AND_RECOVERY_BASELINE.md`
+- DNO DLL: `Diplomacy Is Not An Option\Trainer UI\DLL注入版\README.md`
 - AppUI: `通用项目\Trainer UI\Unified AppUI\README.md` and `源码\UnifiedAppUI.sln`
 - Keygen: `通用项目\Trainer UI\Unified Keygen\源码\docs\two-endpoint-roadmap.md`
 - Framework: `通用项目\Trainer UI\Unified Trainer Framework\README.md`
